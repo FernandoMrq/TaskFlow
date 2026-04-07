@@ -4,6 +4,9 @@ using TaskManager.Application.Interfaces;
 
 namespace TaskManager.Infrastructure.Security;
 
+/// <summary>
+/// Legacy PBKDF2-SHA256 reference implementation (not registered in DI by default).
+/// </summary>
 public sealed class Pbkdf2PasswordHasher : IPasswordHasher
 {
     private const int SaltSize = 16;

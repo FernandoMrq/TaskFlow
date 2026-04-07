@@ -16,7 +16,7 @@ public static class DependencyInjection
         IConfiguration configuration)
     {
         services.Configure<JwtOptions>(configuration.GetSection(JwtOptions.SectionName));
-        services.AddSingleton<IPasswordHasher, Pbkdf2PasswordHasher>();
+        services.AddSingleton<IPasswordHasher, Argon2idPasswordHasher>();
         services.AddSingleton<IJwtProvider, JwtProvider>();
         services.AddSingleton<IEventLogRepository, SqlEventLogRepository>();
         services.AddSingleton<OrleansStreamDomainEventDispatcher>();
