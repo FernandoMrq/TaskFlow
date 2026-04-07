@@ -11,7 +11,7 @@ public sealed class DueDate : ValueObject
         Value = value;
     }
 
-    /// <summary>Para criação/update — rejeita datas no passado (comparando apenas a data UTC).</summary>
+    /// <summary>For create/update — rejects past dates (UTC date component only).</summary>
     public static DueDate? CreateForNew(DateTime? value)
     {
         if (value is null)
@@ -27,7 +27,7 @@ public sealed class DueDate : ValueObject
         return new DueDate(value.Value);
     }
 
-    /// <summary>Para reconstituição do banco — aceita qualquer data.</summary>
+    /// <summary>For rehydration from persistence — accepts any date.</summary>
     public static DueDate? Reconstitute(DateTime? value)
         => value is null ? null : new DueDate(value.Value);
 
