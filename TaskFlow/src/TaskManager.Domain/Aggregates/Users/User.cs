@@ -38,4 +38,16 @@ public sealed class User : AggregateRoot
         user.RaiseDomainEvent(new UserCreatedEvent(user.Id, user.Email.Value, DateTimeOffset.UtcNow));
         return user;
     }
+
+    /// <summary>Rehydrates a user from persistence (e.g. SQL).</summary>
+    public static User Reconstitute(Guid id, string email, string name, string passwordHash)
+    {
+        return new User
+        {
+            Id = id,
+            Email = Email.Create(email),
+            Name = name,
+            PasswordHash = passwordHash
+        };
+    }
 }

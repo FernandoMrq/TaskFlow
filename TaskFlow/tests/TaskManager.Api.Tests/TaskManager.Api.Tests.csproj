@@ -27,6 +27,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\TaskManager.Api\TaskManager.Api.csproj" />
+    <ProjectReference Include="..\..\src\TaskManager.Application\TaskManager.Application.csproj" />
+    <ProjectReference Include="..\..\src\TaskManager.Domain\TaskManager.Domain.csproj" />
   </ItemGroup>
 
   <ItemGroup>
