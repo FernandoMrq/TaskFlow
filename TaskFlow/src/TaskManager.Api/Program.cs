@@ -1,7 +1,10 @@
 using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
+using TaskManager.Api.Extensions;
+using TaskManager.Api.Middleware;
 using TaskManager.Application;
 using TaskManager.Infrastructure;
 using TaskManager.Infrastructure.Persistence;
@@ -55,6 +58,8 @@ var jwtOptions = builder.Configuration.GetSection(JwtOptions.SectionName).Get<Jw
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
+        // Preserve JWT `sub` on ClaimsPrincipal (otherwise mapped to NameIdentifier and `sub` lookup fails).
+        options.MapInboundClaims = false;
         options.TokenValidationParameters = new TokenValidationParameters
         {
             ValidateIssuer = true,
@@ -65,9 +70,35 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             ValidAudience = jwtOptions.Audience,
             IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtOptions.SigningKey))
         };
+
+        options.Events = new JwtBearerEvents
+        {
+            OnChallenge = async context =>
+            {
+                context.HandleResponse();
+                var http = context.HttpContext;
+                var problem = ProblemDetailsHttp.Create(
+                    http,
+                    StatusCodes.Status401Unauthorized,
+                    "Unauthorized",
+                    "Authentication required.");
+                await http.WriteProblemDetailsAsync(problem, http.RequestAborted).ConfigureAwait(false);
+            }
+        };
     });
 
 builder.Services.AddAuthorization();
+
+const string frontendCorsPolicy = "Frontend";
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy(
+        frontendCorsPolicy,
+        policy => policy
+            .WithOrigins("http://localhost:4200")
+            .AllowAnyHeader()
+            .AllowAnyMethod());
+});
 
 var clusterId = builder.Configuration["Orleans:ClusterId"] ?? "TaskFlow";
 var serviceId = builder.Configuration["Orleans:ServiceId"] ?? "TaskFlow";
@@ -129,6 +160,8 @@ builder.Host.UseOrleans((context, siloBuilder) =>
 
 var app = builder.Build();
 
+app.UseMiddleware<ExceptionMiddleware>();
+
 if (!app.Environment.IsEnvironment("Testing"))
 {
     await using (var scope = app.Services.CreateAsyncScope())
@@ -142,14 +175,21 @@ if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
     app.UseSwaggerUI();
-    app.MapGet("/", () => Results.Redirect("/swagger")).ExcludeFromDescription();
 }
-else
+else if (!app.Environment.IsEnvironment("Testing"))
 {
     app.UseHttpsRedirection();
 }
 
+app.UseRouting();
+app.UseCors(frontendCorsPolicy);
 app.UseAuthentication();
 app.UseAuthorization();
+
+if (app.Environment.IsDevelopment())
+{
+    app.MapGet("/", () => Results.Redirect("/swagger")).ExcludeFromDescription();
+}
+
 app.MapControllers();
 app.Run();

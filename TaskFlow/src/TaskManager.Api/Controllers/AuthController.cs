@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TaskManager.Api.Contracts;
-using TaskManager.Api.Infrastructure;
+using TaskManager.Api.Extensions;
 using TaskManager.Application.Auth.Login;
 using TaskManager.Application.Auth.Register;
 using TaskManager.Application.DTOs;
@@ -23,7 +23,7 @@ public sealed class AuthController : ControllerBase
     }
 
     [HttpPost("register")]
-    [ProducesResponseType(typeof(AuthResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(AuthResponse), StatusCodes.Status201Created)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
     public async Task<IActionResult> Register([FromBody] RegisterRequest body, CancellationToken cancellationToken)
@@ -37,7 +37,7 @@ public sealed class AuthController : ControllerBase
             },
             cancellationToken).ConfigureAwait(false);
 
-        return this.ToActionResult(result, r => Ok(r));
+        return this.ToCreatedResult(result);
     }
 
     [HttpPost("login")]

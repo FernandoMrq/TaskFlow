@@ -1,8 +1,9 @@
+using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TaskManager.Api.Contracts;
-using TaskManager.Api.Infrastructure;
+using TaskManager.Api.Extensions;
 using TaskManager.Application.Common;
 using TaskManager.Application.DTOs;
 using TaskManager.Application.Tasks.ChangeStatus;
@@ -63,12 +64,10 @@ public sealed class TasksController : ControllerBase
             },
             cancellationToken).ConfigureAwait(false);
 
-        return this.ToActionResult(
-            result,
-            t => CreatedAtAction(nameof(GetById), new { id = t.Id }, t));
+        return this.ToCreatedResult(result, "GetTask", t => new { id = t.Id });
     }
 
-    [HttpGet("{id:guid}")]
+    [HttpGet("{id:guid}", Name = "GetTask")]
     [ProducesResponseType(typeof(TaskDto), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
     public async Task<IActionResult> GetById(Guid id, CancellationToken cancellationToken)
@@ -192,7 +191,7 @@ public sealed class TasksController : ControllerBase
 
     private Guid? RequireUserId()
     {
-        var v = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        var v = User.FindFirst(JwtRegisteredClaimNames.Sub)?.Value;
         return Guid.TryParse(v, out var id) ? id : null;
     }
 }
