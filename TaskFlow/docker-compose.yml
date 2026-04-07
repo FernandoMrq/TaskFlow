@@ -1,0 +1,16 @@
+# SQL Server only for local dev. Run the API on the host: `dotnet run --project src/TaskManager.Api`
+# From the Windows host use 127.0.0.1 (not localhost) and Encrypt=True;TrustServerCertificate=True in the app — avoids common Docker Desktop TDS error 17836.
+services:
+  sql:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "TaskFlow@2026!"
+    ports:
+      - "1433:1433"
+    healthcheck:
+      test: /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "TaskFlow@2026!" -C -Q "SELECT 1"
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s

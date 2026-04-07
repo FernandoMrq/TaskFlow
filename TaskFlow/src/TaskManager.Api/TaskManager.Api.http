@@ -1,0 +1,19 @@
+### Base URL: must match "Now listening on:" in the terminal (default perfil http = 5278).
+### Se falhar: espere o silo Orleans terminar após as migrations; confirme SQL no ar.
+### Teste rápido no browser: http://127.0.0.1:5278/ (redireciona para Swagger em Development).
+@TaskManager.Api_HostAddress = http://127.0.0.1:5278
+
+GET {{TaskManager.Api_HostAddress}}/api/public/status
+Accept: application/json
+
+###
+
+GET {{TaskManager.Api_HostAddress}}/api/public/version
+Accept: application/json
+
+###
+
+GET {{TaskManager.Api_HostAddress}}/swagger/v1/swagger.json
+Accept: application/json
+
+###

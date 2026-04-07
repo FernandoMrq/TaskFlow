@@ -1,0 +1,14 @@
+IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'task_event_log')
+BEGIN
+    CREATE TABLE task_event_log (
+        id              UNIQUEIDENTIFIER NOT NULL PRIMARY KEY DEFAULT NEWID(),
+        task_id         UNIQUEIDENTIFIER NOT NULL,
+        user_id         UNIQUEIDENTIFIER NOT NULL,
+        event_type      NVARCHAR(100)    NOT NULL,
+        payload         NVARCHAR(MAX)    NOT NULL,
+        occurred_at     DATETIMEOFFSET   NOT NULL DEFAULT SYSDATETIMEOFFSET()
+    );
+
+    CREATE INDEX IX_event_log_task_id ON task_event_log(task_id);
+    CREATE INDEX IX_event_log_user_id ON task_event_log(user_id);
+END;
