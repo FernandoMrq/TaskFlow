@@ -1,4 +1,6 @@
-namespace TaskManager.Domain;
+using TaskManager.Domain;
+
+namespace TaskManager.Domain.ValueObjects;
 
 public sealed class TaskStatus : ValueObject
 {
@@ -15,13 +17,16 @@ public sealed class TaskStatus : ValueObject
         _value = value;
     }
 
+    /// <summary>Canonical status name (e.g. Todo, InProgress, Done).</summary>
+    public string Value => _value;
+
     public static IReadOnlyList<TaskStatus> AllValues => Defined;
 
     public static TaskStatus From(string value)
     {
         if (string.IsNullOrWhiteSpace(value))
         {
-            throw new ArgumentException("Task status value is required.", nameof(value));
+            throw new DomainException("Task status value is required.");
         }
 
         foreach (var status in Defined)
@@ -32,7 +37,28 @@ public sealed class TaskStatus : ValueObject
             }
         }
 
-        throw new ArgumentException($"Unknown task status: '{value}'.", nameof(value));
+        throw new DomainException($"Unknown task status: '{value}'.");
+    }
+
+    /// <summary>Returns false if <paramref name="value"/> is null, empty, or not a defined status.</summary>
+    public static bool TryFrom(string? value, out TaskStatus? status)
+    {
+        status = null;
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            return false;
+        }
+
+        foreach (var s in Defined)
+        {
+            if (string.Equals(s._value, value, StringComparison.Ordinal))
+            {
+                status = s;
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public bool CanTransitionTo(TaskStatus target)
