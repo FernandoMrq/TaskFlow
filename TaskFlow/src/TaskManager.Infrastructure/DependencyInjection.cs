@@ -18,8 +18,12 @@ public static class DependencyInjection
         services.Configure<JwtOptions>(configuration.GetSection(JwtOptions.SectionName));
         services.AddSingleton<IPasswordHasher, Pbkdf2PasswordHasher>();
         services.AddSingleton<IJwtProvider, JwtProvider>();
-        services.AddSingleton<ITaskGrainSync, NoOpTaskGrainSync>();
-        services.AddScoped<IDomainEventDispatcher, SqlDomainEventDispatcher>();
+        services.AddSingleton<IEventLogRepository, SqlEventLogRepository>();
+        services.AddSingleton<OrleansStreamDomainEventDispatcher>();
+        services.AddScoped<SqlDomainEventDispatcher>();
+        services.AddScoped<CompositeDomainEventDispatcher>();
+        services.AddScoped<IDomainEventDispatcher, CompositeDomainEventDispatcher>();
+        services.AddScoped<ITaskGrainSync, TaskGrainSync>();
         services.AddScoped<IUserRepository, SqlUserRepository>();
         services.AddScoped<ITaskRepository, SqlTaskRepository>();
         services.AddSingleton<IDbConnectionFactory, SqlConnectionFactory>();

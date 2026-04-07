@@ -87,13 +87,26 @@ builder.Host.UseOrleans((context, siloBuilder) =>
     var connectionString = context.Configuration.GetConnectionString("SqlServer")
         ?? throw new InvalidOperationException("ConnectionStrings:SqlServer is required for Orleans.");
 
-    siloBuilder
-        .Configure<Orleans.Configuration.ClusterOptions>(options =>
-        {
-            options.ClusterId = clusterId;
-            options.ServiceId = serviceId;
-        })
-        .UseAdoNetClustering(o =>
+    siloBuilder.Configure<Orleans.Configuration.ClusterOptions>(options =>
+    {
+        options.ClusterId = clusterId;
+        options.ServiceId = serviceId;
+    });
+
+    // Development: in-process membership avoids stale SQL membership rows on every restart
+    // (same IP:port + new silo generation was causing dead-silo routing / MemoryStream queue errors).
+    if (context.HostingEnvironment.IsDevelopment())
+    {
+        siloBuilder
+            .UseLocalhostClustering()
+            .ConfigureEndpoints(
+                siloPort: 11_111,
+                gatewayPort: 30_000,
+                listenOnAnyHostAddress: true);
+    }
+    else
+    {
+        siloBuilder.UseAdoNetClustering(o =>
         {
             o.Invariant = "Microsoft.Data.SqlClient";
             o.ConnectionString = connectionString;
@@ -101,7 +114,10 @@ builder.Host.UseOrleans((context, siloBuilder) =>
         .ConfigureEndpoints(
             siloPort: 11_111,
             gatewayPort: 30_000,
-            listenOnAnyHostAddress: true)
+            listenOnAnyHostAddress: true);
+    }
+
+    siloBuilder
         .AddAdoNetGrainStorage("Default", o =>
         {
             o.Invariant = "Microsoft.Data.SqlClient";

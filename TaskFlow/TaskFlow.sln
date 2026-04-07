@@ -21,6 +21,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TaskManager.Application.Tes
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TaskManager.Api.Tests", "tests\TaskManager.Api.Tests\TaskManager.Api.Tests.csproj", "{321B25B4-04B6-4535-BF13-D87C5D1AB84F}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TaskManager.Infrastructure.Tests", "tests\TaskManager.Infrastructure.Tests\TaskManager.Infrastructure.Tests.csproj", "{E16FFBDE-6F30-4E07-91C3-F34A01D67B38}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -58,6 +60,10 @@ Global
 		{321B25B4-04B6-4535-BF13-D87C5D1AB84F}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{321B25B4-04B6-4535-BF13-D87C5D1AB84F}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{321B25B4-04B6-4535-BF13-D87C5D1AB84F}.Release|Any CPU.Build.0 = Release|Any CPU
+		{E16FFBDE-6F30-4E07-91C3-F34A01D67B38}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E16FFBDE-6F30-4E07-91C3-F34A01D67B38}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E16FFBDE-6F30-4E07-91C3-F34A01D67B38}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E16FFBDE-6F30-4E07-91C3-F34A01D67B38}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
 		{8C2E3459-DFAD-4F85-AE95-48E9AD2D1946} = {FD763B8E-6591-4C84-89E2-75204E054107}
@@ -67,5 +73,6 @@ Global
 		{1092B219-E78A-42EB-BBD3-1021234AA779} = {B602385B-BF65-4286-A9B6-AED1BF74C2CC}
 		{BB59CA2B-AD87-4AF2-AD42-D4B64B533B1D} = {B602385B-BF65-4286-A9B6-AED1BF74C2CC}
 		{321B25B4-04B6-4535-BF13-D87C5D1AB84F} = {B602385B-BF65-4286-A9B6-AED1BF74C2CC}
+		{E16FFBDE-6F30-4E07-91C3-F34A01D67B38} = {B602385B-BF65-4286-A9B6-AED1BF74C2CC}
 	EndGlobalSection
 EndGlobal

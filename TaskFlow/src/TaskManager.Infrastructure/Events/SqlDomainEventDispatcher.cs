@@ -4,7 +4,10 @@ using TaskManager.Infrastructure.Persistence;
 
 namespace TaskManager.Infrastructure.Events;
 
-public sealed class SqlDomainEventDispatcher : IDomainEventDispatcher
+/// <summary>
+/// Persists registration events to SQL. Task lifecycle events are written via Orleans stream → <see cref="TaskEventHandlerGrain"/> → <see cref="IEventLogRepository"/>.
+/// </summary>
+public sealed class SqlDomainEventDispatcher
 {
     private readonly IDbConnectionFactory _connectionFactory;
 
@@ -13,9 +16,8 @@ public sealed class SqlDomainEventDispatcher : IDomainEventDispatcher
         _connectionFactory = connectionFactory;
     }
 
-    public async Task DispatchAsync(DomainEvent domainEvent, CancellationToken cancellationToken = default)
+    public async Task DispatchAsync(UserCreatedEvent domainEvent, CancellationToken cancellationToken = default)
     {
-        var (taskId, userId, eventType) = Map(domainEvent);
         var payload = JsonSerializer.Serialize(domainEvent, domainEvent.GetType());
         var occurredAt = domainEvent.OccurredOn;
 
@@ -25,21 +27,11 @@ public sealed class SqlDomainEventDispatcher : IDomainEventDispatcher
             INSERT INTO task_event_log (task_id, user_id, event_type, payload, occurred_at)
             VALUES (@task_id, @user_id, @event_type, @payload, @occurred_at);
             """;
-        command.Parameters.AddWithValue("@task_id", taskId);
-        command.Parameters.AddWithValue("@user_id", userId);
-        command.Parameters.AddWithValue("@event_type", eventType);
+        command.Parameters.AddWithValue("@task_id", Guid.Empty);
+        command.Parameters.AddWithValue("@user_id", domainEvent.UserId);
+        command.Parameters.AddWithValue("@event_type", nameof(UserCreatedEvent));
         command.Parameters.AddWithValue("@payload", payload);
         command.Parameters.AddWithValue("@occurred_at", occurredAt);
         await command.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
     }
-
-    private static (Guid TaskId, Guid UserId, string EventType) Map(DomainEvent e) => e switch
-    {
-        UserCreatedEvent u => (Guid.Empty, u.UserId, nameof(UserCreatedEvent)),
-        TaskCreatedEvent t => (t.TaskId, t.UserId, nameof(TaskCreatedEvent)),
-        TaskUpdatedEvent t => (t.TaskId, t.UserId, nameof(TaskUpdatedEvent)),
-        TaskStatusChangedEvent t => (t.TaskId, t.UserId, nameof(TaskStatusChangedEvent)),
-        TaskDeletedEvent t => (t.TaskId, t.UserId, nameof(TaskDeletedEvent)),
-        _ => (Guid.Empty, Guid.Empty, e.GetType().Name)
-    };
 }
