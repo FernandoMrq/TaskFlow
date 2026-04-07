@@ -14,6 +14,7 @@ public interface ITaskRepository
         DomainTaskStatus? status,
         int page,
         int pageSize,
+        TaskListSort sort,
         CancellationToken cancellationToken = default);
 
     Task<int> CountByUserIdAsync(Guid userId, DomainTaskStatus? status, CancellationToken cancellationToken = default);

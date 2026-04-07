@@ -93,6 +93,8 @@ public sealed class TasksController : ControllerBase
         [FromQuery] string? status,
         [FromQuery] int page = 1,
         [FromQuery] int pageSize = 20,
+        [FromQuery] string? sortBy = null,
+        [FromQuery] string? sortDir = null,
         CancellationToken cancellationToken = default)
     {
         var userId = RequireUserId();
@@ -107,7 +109,9 @@ public sealed class TasksController : ControllerBase
                 UserId = userId.Value,
                 StatusFilter = status,
                 Page = page,
-                PageSize = pageSize
+                PageSize = pageSize,
+                SortBy = sortBy,
+                SortDir = sortDir
             },
             cancellationToken).ConfigureAwait(false);
 

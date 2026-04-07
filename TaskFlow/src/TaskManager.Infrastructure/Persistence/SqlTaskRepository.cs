@@ -50,17 +50,29 @@ public sealed class SqlTaskRepository : ITaskRepository
         DomainTaskStatus? status,
         int page,
         int pageSize,
+        TaskListSort sort,
         CancellationToken cancellationToken = default)
     {
         var offset = Math.Max(0, (page - 1) * pageSize);
+        var (orderColumn, desc) = sort.Field switch
+        {
+            TaskSortField.CreatedAt => ("created_at", sort.Descending),
+            TaskSortField.UpdatedAt => ("updated_at", sort.Descending),
+            TaskSortField.DueDate => ("due_date", sort.Descending),
+            TaskSortField.Title => ("title", sort.Descending),
+            TaskSortField.Status => ("status", sort.Descending),
+            _ => throw new ArgumentOutOfRangeException(nameof(sort), sort.Field, null)
+        };
+        var orderDir = desc ? "DESC" : "ASC";
+
         await using var connection = await _connectionFactory.CreateOpenConnectionAsync(cancellationToken).ConfigureAwait(false);
         await using var command = connection.CreateCommand();
-        command.CommandText = """
+        command.CommandText = $"""
             SELECT id, user_id, title, description, status, due_date, created_at, updated_at
             FROM tasks
             WHERE user_id = @user_id AND is_deleted = 0
               AND (@status IS NULL OR status = @status)
-            ORDER BY created_at DESC
+            ORDER BY {orderColumn} {orderDir}
             OFFSET @offset ROWS FETCH NEXT @page_size ROWS ONLY;
             """;
         command.Parameters.AddWithValue("@user_id", userId);

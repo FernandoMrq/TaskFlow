@@ -19,13 +19,15 @@ public sealed class ListTasksHandlerTests
     {
         var userId = Guid.NewGuid();
         _tasks.Setup(x => x.CountByUserIdAsync(userId, null, It.IsAny<CancellationToken>())).ReturnsAsync(0);
-        _tasks.Setup(x => x.GetByUserIdPagedAsync(userId, null, 1, 20, It.IsAny<CancellationToken>()))
+        _tasks.Setup(x => x.GetByUserIdPagedAsync(userId, null, 1, 20, TaskListSort.Default, It.IsAny<CancellationToken>()))
             .ReturnsAsync(Array.Empty<DomainTask>());
 
         var sut = CreateSut();
         await sut.HandleAsync(new ListTasksQuery { UserId = userId, Page = 1, PageSize = 20 });
 
-        _tasks.Verify(x => x.GetByUserIdPagedAsync(userId, null, 1, 20, It.IsAny<CancellationToken>()), Times.Once);
+        _tasks.Verify(
+            x => x.GetByUserIdPagedAsync(userId, null, 1, 20, It.Is<TaskListSort>(s => s.Equals(TaskListSort.Default)), It.IsAny<CancellationToken>()),
+            Times.Once);
     }
 
     [Fact]
@@ -34,15 +36,78 @@ public sealed class ListTasksHandlerTests
         var userId = Guid.NewGuid();
         _tasks.Setup(x => x.CountByUserIdAsync(userId, DomainTaskStatus.Todo, It.IsAny<CancellationToken>()))
             .ReturnsAsync(1);
-        _tasks.Setup(x => x.GetByUserIdPagedAsync(userId, DomainTaskStatus.Todo, 1, 20, It.IsAny<CancellationToken>()))
+        _tasks.Setup(x => x.GetByUserIdPagedAsync(userId, DomainTaskStatus.Todo, 1, 20, TaskListSort.Default, It.IsAny<CancellationToken>()))
             .ReturnsAsync(Array.Empty<DomainTask>());
 
         var sut = CreateSut();
         await sut.HandleAsync(new ListTasksQuery { UserId = userId, StatusFilter = "Todo", Page = 1, PageSize = 20 });
 
         _tasks.Verify(
-            x => x.GetByUserIdPagedAsync(userId, DomainTaskStatus.Todo, 1, 20, It.IsAny<CancellationToken>()),
+            x => x.GetByUserIdPagedAsync(
+                userId,
+                DomainTaskStatus.Todo,
+                1,
+                20,
+                It.Is<TaskListSort>(s => s.Equals(TaskListSort.Default)),
+                It.IsAny<CancellationToken>()),
             Times.Once);
+    }
+
+    [Fact]
+    public async Task HandleAsync_SortByTitleAsc_PassesSortToRepository()
+    {
+        var userId = Guid.NewGuid();
+        var expectedSort = new TaskListSort(TaskSortField.Title, Descending: false);
+        _tasks.Setup(x => x.CountByUserIdAsync(userId, null, It.IsAny<CancellationToken>())).ReturnsAsync(0);
+        _tasks.Setup(x => x.GetByUserIdPagedAsync(userId, null, 1, 20, expectedSort, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Array.Empty<DomainTask>());
+
+        var sut = CreateSut();
+        await sut.HandleAsync(new ListTasksQuery
+        {
+            UserId = userId,
+            Page = 1,
+            PageSize = 20,
+            SortBy = "title",
+            SortDir = "asc"
+        });
+
+        _tasks.Verify(
+            x => x.GetByUserIdPagedAsync(userId, null, 1, 20, It.Is<TaskListSort>(s => s.Equals(expectedSort)), It.IsAny<CancellationToken>()),
+            Times.Once);
+    }
+
+    [Fact]
+    public async Task HandleAsync_InvalidSortBy_ReturnsValidation()
+    {
+        var sut = CreateSut();
+        var result = await sut.HandleAsync(new ListTasksQuery
+        {
+            UserId = Guid.NewGuid(),
+            Page = 1,
+            PageSize = 10,
+            SortBy = "priority"
+        });
+
+        result.IsSuccess.Should().BeFalse();
+        result.Error!.Type.Should().Be(ErrorType.Validation);
+    }
+
+    [Fact]
+    public async Task HandleAsync_InvalidSortDir_ReturnsValidation()
+    {
+        var sut = CreateSut();
+        var result = await sut.HandleAsync(new ListTasksQuery
+        {
+            UserId = Guid.NewGuid(),
+            Page = 1,
+            PageSize = 10,
+            SortBy = "title",
+            SortDir = "sideways"
+        });
+
+        result.IsSuccess.Should().BeFalse();
+        result.Error!.Type.Should().Be(ErrorType.Validation);
     }
 
     [Fact]
@@ -54,7 +119,7 @@ public sealed class ListTasksHandlerTests
             .ToList();
 
         _tasks.Setup(x => x.CountByUserIdAsync(userId, null, It.IsAny<CancellationToken>())).ReturnsAsync(25);
-        _tasks.Setup(x => x.GetByUserIdPagedAsync(userId, null, 2, 10, It.IsAny<CancellationToken>()))
+        _tasks.Setup(x => x.GetByUserIdPagedAsync(userId, null, 2, 10, TaskListSort.Default, It.IsAny<CancellationToken>()))
             .ReturnsAsync(page2);
 
         var sut = CreateSut();

@@ -36,6 +36,7 @@ public sealed class InMemoryTaskRepository : ITaskRepository
         DomainTaskStatus? status,
         int page,
         int pageSize,
+        TaskListSort sort,
         CancellationToken cancellationToken = default)
     {
         var query = _tasks.Values
@@ -47,7 +48,26 @@ public sealed class InMemoryTaskRepository : ITaskRepository
             query = query.Where(t => t.Status.Value == status.Value);
         }
 
-        var ordered = query.OrderByDescending(t => t.CreatedAt).ToList();
+        IEnumerable<DomainTask> ordered = sort.Field switch
+        {
+            TaskSortField.CreatedAt => sort.Descending
+                ? query.OrderByDescending(t => t.CreatedAt)
+                : query.OrderBy(t => t.CreatedAt),
+            TaskSortField.UpdatedAt => sort.Descending
+                ? query.OrderByDescending(t => t.UpdatedAt)
+                : query.OrderBy(t => t.UpdatedAt),
+            TaskSortField.DueDate => sort.Descending
+                ? query.OrderByDescending(t => t.DueDate)
+                : query.OrderBy(t => t.DueDate),
+            TaskSortField.Title => sort.Descending
+                ? query.OrderByDescending(t => t.Title.Value)
+                : query.OrderBy(t => t.Title.Value),
+            TaskSortField.Status => sort.Descending
+                ? query.OrderByDescending(t => t.Status.Value)
+                : query.OrderBy(t => t.Status.Value),
+            _ => query.OrderByDescending(t => t.CreatedAt)
+        };
+
         var offset = Math.Max(0, (page - 1) * pageSize);
         var slice = ordered.Skip(offset).Take(pageSize).ToList();
         return Task.FromResult<IReadOnlyList<DomainTask>>(slice);

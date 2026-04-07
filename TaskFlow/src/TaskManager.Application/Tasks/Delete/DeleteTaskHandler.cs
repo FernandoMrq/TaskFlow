@@ -1,4 +1,5 @@
 using TaskManager.Application.Common;
+using TaskManager.Application.Interfaces;
 using TaskManager.Domain;
 
 namespace TaskManager.Application.Tasks.Delete;
@@ -7,11 +8,16 @@ public sealed class DeleteTaskHandler
 {
     private readonly ITaskRepository _taskRepository;
     private readonly IDomainEventDispatcher _dispatcher;
+    private readonly ITaskGrainSync _taskGrainSync;
 
-    public DeleteTaskHandler(ITaskRepository taskRepository, IDomainEventDispatcher dispatcher)
+    public DeleteTaskHandler(
+        ITaskRepository taskRepository,
+        IDomainEventDispatcher dispatcher,
+        ITaskGrainSync taskGrainSync)
     {
         _taskRepository = taskRepository;
         _dispatcher = dispatcher;
+        _taskGrainSync = taskGrainSync;
     }
 
     public async Task<Result> HandleAsync(DeleteTaskCommand command, CancellationToken cancellationToken = default)
@@ -38,10 +44,13 @@ public sealed class DeleteTaskHandler
 
         await _taskRepository.DeleteAsync(task.Id, cancellationToken);
 
+        // Dual-write ordering: domain first, persistence, then domain events and grain/stream hooks.
         foreach (var evt in task.DomainEvents)
         {
             await _dispatcher.DispatchAsync(evt, cancellationToken);
         }
+
+        await _taskGrainSync.AfterTaskCommittedAsync(task.Id, cancellationToken);
 
         task.ClearDomainEvents();
 
