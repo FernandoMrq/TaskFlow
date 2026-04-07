@@ -1,0 +1,14 @@
+<mat-toolbar color="primary">
+  <span class="brand" routerLink="/tasks" tabindex="0" role="link">TaskFlow</span>
+  <span class="spacer"></span>
+  @if (auth.isAuthenticated()) {
+    <a mat-button routerLink="/tasks">Tasks</a>
+    <button mat-button type="button" (click)="logout()">Sign out</button>
+  } @else {
+    <a mat-button routerLink="/login">Sign in</a>
+    <a mat-button routerLink="/register">Register</a>
+  }
+</mat-toolbar>
+<main class="main">
+  <router-outlet />
+</main>

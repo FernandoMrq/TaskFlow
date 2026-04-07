@@ -1,0 +1,12 @@
+.spacer {
+  flex: 1 1 auto;
+}
+
+.brand {
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.main {
+  min-height: calc(100vh - 64px);
+}
