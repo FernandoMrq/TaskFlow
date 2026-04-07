@@ -18,6 +18,18 @@ public sealed class LoginHandlerTests
     private LoginHandler CreateSut() => new(_users.Object, _hasher.Object, _jwt.Object);
 
     [Fact]
+    public async Task HandleAsync_InvalidEmailFormat_ReturnsUnauthorized()
+    {
+        var sut = CreateSut();
+        var result = await sut.HandleAsync(new LoginCommand { Email = "bad", Password = "pw" });
+
+        result.IsSuccess.Should().BeFalse();
+        result.Error!.Type.Should().Be(ErrorType.Unauthorized);
+        result.Error.Message.Should().Be(AppError.Unauthorized().Message);
+        _users.Verify(x => x.GetByEmailAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
     public async Task HandleAsync_ValidCredentials_ReturnsOkWithToken()
     {
         var user = User.Create("login@example.com", "L", "stored-hash");

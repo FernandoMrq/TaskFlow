@@ -63,4 +63,40 @@ public sealed class RegisterHandlerTests
         result.Error!.Type.Should().Be(ErrorType.Conflict);
         _users.Verify(x => x.SaveAsync(It.IsAny<DomainUser>(), It.IsAny<CancellationToken>()), Times.Never);
     }
+
+    [Fact]
+    public async Task HandleAsync_InvalidEmail_ReturnsValidation()
+    {
+        var sut = CreateSut();
+        var result = await sut.HandleAsync(new RegisterCommand
+        {
+            Email = "not-an-email",
+            Password = "secret",
+            Name = "Bob"
+        });
+
+        result.IsSuccess.Should().BeFalse();
+        result.Error!.Type.Should().Be(ErrorType.Validation);
+        _users.Verify(x => x.ExistsByEmailAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task HandleAsync_EmptyName_ReturnsValidation()
+    {
+        _users.Setup(x => x.ExistsByEmailAsync("ok@example.com", It.IsAny<CancellationToken>()))
+            .ReturnsAsync(false);
+        _hasher.Setup(x => x.Hash("secret")).Returns("hash");
+
+        var sut = CreateSut();
+        var result = await sut.HandleAsync(new RegisterCommand
+        {
+            Email = "ok@example.com",
+            Password = "secret",
+            Name = "   "
+        });
+
+        result.IsSuccess.Should().BeFalse();
+        result.Error!.Type.Should().Be(ErrorType.Validation);
+        _users.Verify(x => x.SaveAsync(It.IsAny<DomainUser>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
 }

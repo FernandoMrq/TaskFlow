@@ -44,7 +44,15 @@ public sealed class RegisterHandler
         }
 
         var hash = _passwordHasher.Hash(command.Password);
-        var user = User.Create(command.Email, command.Name, hash);
+        User user;
+        try
+        {
+            user = User.Create(command.Email, command.Name, hash);
+        }
+        catch (DomainException ex)
+        {
+            return Result<AuthResponse>.Fail(AppError.Validation(ex.Message));
+        }
 
         await _userRepository.SaveAsync(user, cancellationToken);
 
