@@ -111,7 +111,10 @@ export class TasksPageComponent implements OnInit {
         }
         this.tasksApi.delete(summary.id).subscribe({
           next: () => {
-            this.snackBar.open('Task deleted', 'Dismiss', { duration: 4000 });
+            this.snackBar.open('Task deleted', 'Dismiss', {
+              duration: 4000,
+              panelClass: 'success-snackbar',
+            });
             this.loadTasks();
           },
           error: () => {},

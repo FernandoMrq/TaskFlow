@@ -6,6 +6,13 @@ Task management API and Angular SPA: JWT auth, CRUD tasks with domain-driven sta
 
 **[GENAI.md](./GENAI.md)** — Long-form notes on how generative AI was used in this delivery (prompts, validation, and what was accepted or rejected). Part 2 below lists only verified, narrow uses for evaluators.
 
+## Angular structure notes
+
+Canonical Angular layout notes for this workstream slice are in **[`TaskFlow/src/TaskManager.Web/README.md`](./TaskFlow/src/TaskManager.Web/README.md#angular-project-structure)**, including:
+- current folder-to-role mapping in this repository,
+- recommended `pages/components/shared/auth` organization for larger apps,
+- evaluator talking points and the scope boundary between optional `P-10` and prioritized `P-11`.
+
 ---
 
 ## Primary evaluation path: Docker Compose

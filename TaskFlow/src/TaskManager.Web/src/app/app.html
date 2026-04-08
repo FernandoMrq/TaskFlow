@@ -1,5 +1,8 @@
-<mat-toolbar color="primary">
-  <span class="brand" routerLink="/tasks" tabindex="0" role="link">TaskFlow</span>
+<mat-toolbar class="app-toolbar">
+  <span class="brand" routerLink="/tasks" tabindex="0" role="link">
+    <span class="brand-mark" aria-hidden="true"></span>
+    <span class="brand-name">Task<span class="brand-accent">Flow</span></span>
+  </span>
   <span class="spacer"></span>
   @if (auth.isAuthenticated()) {
     <a mat-button routerLink="/tasks">Tasks</a>

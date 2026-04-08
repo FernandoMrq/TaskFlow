@@ -4,12 +4,60 @@
   flex-direction: column;
 }
 
-.card-done {
-  opacity: 0.85;
+.task-card {
+  position: relative;
+  overflow: hidden;
+  transition:
+    background 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+    border-color 0.25s ease,
+    transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+
+  &::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background: var(--border-strong);
+    transition:
+      background 0.25s ease,
+      width 0.25s ease;
+    pointer-events: none;
+  }
+
+  &:hover {
+    background: var(--bg-hover) !important;
+    border-color: var(--border-strong) !important;
+    transform: translateY(-2px);
+
+    &::before {
+      background: var(--accent);
+      width: 4px;
+    }
+  }
+
+  &.status-inprogress::before {
+    background: var(--accent);
+  }
+
+  &.status-done::before {
+    background: var(--status-done-fg);
+  }
+
+  &.status-overdue::before {
+    background: var(--status-overdue-fg);
+  }
 }
 
-.card-overdue:not(.card-done) {
-  border-inline-start: 4px solid var(--mat-sys-error);
+.task-card--done {
+  opacity: 0.7;
+
+  .title-text {
+    text-decoration: line-through;
+    text-decoration-color: var(--text-tertiary);
+    text-decoration-thickness: 1px;
+  }
 }
 
 .title-row {
@@ -22,37 +70,9 @@
 .title-text {
   flex: 1 1 auto;
   min-width: 0;
-}
-
-.status-badge {
-  flex: 0 0 auto;
-  font-size: 0.7rem;
   font-weight: 600;
-  letter-spacing: 0.02em;
-  padding: 0.2rem 0.55rem;
-  border-radius: 999px;
-  text-transform: none;
-}
-
-.status-badge[data-status='Todo'] {
-  background-color: color-mix(in srgb, var(--mat-sys-primary) 18%, transparent);
-  color: var(--mat-sys-primary);
-}
-
-.status-badge[data-status='InProgress'] {
-  background-color: color-mix(in srgb, var(--mat-sys-tertiary) 22%, transparent);
-  color: var(--mat-sys-on-tertiary-container);
-}
-
-.status-badge[data-status='Done'] {
-  background-color: color-mix(in srgb, var(--mat-sys-on-surface) 12%, transparent);
-  color: var(--mat-sys-on-surface-variant);
-}
-
-.overdue-label {
-  margin-inline-start: 0.5rem;
-  color: var(--mat-sys-error);
-  font-weight: 600;
+  font-size: 1.0625rem;
+  line-height: 1.3;
 }
 
 mat-card-actions {

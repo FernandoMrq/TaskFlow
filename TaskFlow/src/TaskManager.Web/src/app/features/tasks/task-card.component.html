@@ -1,15 +1,19 @@
-<mat-card class="card" [class.card-done]="task().status === 'Done'" [class.card-overdue]="overdue()">
+<mat-card
+  class="card task-card"
+  [class.task-card--done]="task().status === 'Done'"
+  [class.status-todo]="statusVariant() === 'todo'"
+  [class.status-inprogress]="statusVariant() === 'inprogress'"
+  [class.status-done]="statusVariant() === 'done'"
+  [class.status-overdue]="statusVariant() === 'overdue'"
+>
   <mat-card-header>
     <mat-card-title class="title-row">
       <span class="title-text">{{ task().title }}</span>
-      <span class="status-badge" [attr.data-status]="task().status">{{ task().status }}</span>
+      <app-status-badge [status]="task().status" [isOverdue]="overdue()" />
     </mat-card-title>
     @if (task().dueDate) {
       <mat-card-subtitle>
         Due {{ task().dueDate | date: 'mediumDate' }}
-        @if (overdue()) {
-          <span class="overdue-label">Overdue</span>
-        }
       </mat-card-subtitle>
     }
   </mat-card-header>

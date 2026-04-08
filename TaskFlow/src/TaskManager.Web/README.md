@@ -2,6 +2,45 @@
 
 This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.2.6.
 
+## Angular project structure
+
+This section documents the current layout in this repository and a recommended layout for larger Angular applications. It is documentation only and does not imply mandatory file moves in this challenge.
+
+### Current layout in this repo
+
+- `src/app/app.ts`, `app.html`, `app.scss`, `app.config.ts`, `app.routes.ts`: application shell, root wiring, and route definitions.
+- `src/app/core/auth`: authentication concerns (`auth.service.ts`, `auth.guard.ts`, storage keys).
+- `src/app/core/http`: cross-cutting HTTP concerns (JWT and error interceptors).
+- `src/app/core/models`: shared models for cross-feature core concerns (for example auth DTOs).
+- `src/app/shared/components`: reusable UI building blocks shared across features (for example `status-badge.component.ts`).
+- `src/app/features/login` and `src/app/features/register`: account access flows.
+- `src/app/features/tasks`: primary feature area (page, dialogs, cards, service, and feature models).
+- `src/environments`: environment-specific API configuration.
+
+This structure is intentionally compact for the challenge scope and keeps related code close to its feature.
+
+### Recommended layout for larger codebases
+
+As the project grows, a clearer split by role helps maintainability:
+
+- `pages/`: route-level containers focused on composition and navigation.
+- `components/`: reusable presentational building blocks with narrow responsibilities.
+- `shared/`: common UI utilities, pipes, and generic models reused across features.
+- `auth/` (or `core/auth`): identity and session concerns isolated from feature business logic.
+- `features/<feature-name>/`: domain-specific code grouped per bounded feature.
+
+Rationale: this improves discoverability, keeps dependencies directional, and avoids turning feature folders into mixed "everything here" buckets.
+
+### Evaluator talking points (live review script)
+
+- The current structure is intentionally minimal and feature-first for a small-to-medium assessment project.
+- Core boundaries already exist (`core/auth`, `core/http`) to keep cross-cutting concerns out of feature pages.
+- Route-level lazy loading is in place, and tasks remain the main bounded feature area.
+- For a larger team/app, `pages/components/shared/auth` layering improves onboarding and reduces coupling.
+- Test placement should follow the same boundaries: page tests near pages, component tests near components, and service tests near domain-facing services.
+- Large-scale physical moves are optional in this workstream: mechanical-only moves belong to `P-10`, while reference-driven structure/visual alignment belongs to `P-11`.
+- **P-11 visual reference:** styling targets **`.tasks/Front References/TaskFlow-Design-Spec.md`** and **`taskflow-ballastlane-mockup.html`**. The mockup includes a full marketing-style hero; the Angular app keeps the existing shell and task dashboard only (no hero block)—an intentional deviation.
+
 ## Development server
 
 To start a local development server, run:

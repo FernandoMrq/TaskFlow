@@ -37,18 +37,21 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
       if (status === 401) {
         if (isAuthLoginOrRegisterUrl(req.url)) {
           const msg = problemDetailMessage(err) ?? 'Invalid email or password.';
-          snackBar.open(msg, 'Dismiss', { duration: 8000 });
+          snackBar.open(msg, 'Dismiss', { duration: 8000, panelClass: 'error-snackbar' });
           return throwError(() => err);
         }
         auth.clearSession();
         void router.navigate(['/login']);
-        snackBar.open('Your session has expired. Please sign in again.', 'Dismiss', { duration: 8000 });
+        snackBar.open('Your session has expired. Please sign in again.', 'Dismiss', {
+          duration: 8000,
+          panelClass: 'error-snackbar',
+        });
         return throwError(() => err);
       }
 
       if (status === 400 || status === 422 || status === 409) {
         const msg = problemDetailMessage(err) ?? err.message ?? 'Request could not be completed.';
-        snackBar.open(msg, 'Dismiss', { duration: 8000 });
+        snackBar.open(msg, 'Dismiss', { duration: 8000, panelClass: 'error-snackbar' });
         return throwError(() => err);
       }
 

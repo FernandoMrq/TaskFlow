@@ -1,18 +1,18 @@
-<h2 mat-dialog-title>{{ title() }}</h2>
+<h2 mat-dialog-title class="dialog-heading">{{ title() }}</h2>
 <mat-dialog-content class="content">
-  <form [formGroup]="form" (ngSubmit)="submit()">
-    <mat-form-field appearance="outline" class="full">
+  <form class="stack" [formGroup]="form" (ngSubmit)="submit()">
+    <mat-form-field appearance="outline" class="full" subscriptSizing="dynamic">
       <mat-label>Title</mat-label>
       <input matInput formControlName="title" autocomplete="off" />
       @if (form.controls.title.hasError('required') && form.controls.title.touched) {
         <mat-error>Title is required</mat-error>
       }
     </mat-form-field>
-    <mat-form-field appearance="outline" class="full">
+    <mat-form-field appearance="outline" class="full" subscriptSizing="dynamic">
       <mat-label>Description</mat-label>
       <textarea matInput formControlName="description" rows="3"></textarea>
     </mat-form-field>
-    <mat-form-field appearance="outline" class="full">
+    <mat-form-field appearance="outline" class="full" subscriptSizing="dynamic">
       <mat-label>Due date</mat-label>
       <input matInput type="date" formControlName="dueDate" />
     </mat-form-field>
@@ -20,7 +20,13 @@
 </mat-dialog-content>
 <mat-dialog-actions align="end">
   <button mat-button type="button" (click)="cancel()" [disabled]="submitting()">Cancel</button>
-  <button mat-flat-button color="primary" type="button" (click)="submit()" [disabled]="submitting()">
+  <button
+    mat-flat-button
+    color="primary"
+    type="button"
+    (click)="submit()"
+    [disabled]="submitting()"
+  >
     @if (submitting()) {
       <mat-spinner diameter="20" />
     } @else {

@@ -64,7 +64,7 @@ export class ChangeStatusDialogComponent {
       .pipe(finalize(() => this.submitting.set(false)))
       .subscribe({
         next: () => {
-          this.snackBar.open('Status updated', 'Dismiss', { duration: 4000 });
+          this.snackBar.open('Status updated', 'Dismiss', { duration: 4000, panelClass: 'success-snackbar' });
           this.dialogRef.close(true);
         },
         error: () => {},

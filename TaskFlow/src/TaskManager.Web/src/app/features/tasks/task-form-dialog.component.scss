@@ -1,6 +1,12 @@
-.content {
+:host mat-dialog-content.content.mat-mdc-dialog-content {
   min-width: min(100%, 320px);
-  padding-top: 0.5rem;
+  padding-top: var(--space-lg);
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
 }
 
 .full {

@@ -106,7 +106,7 @@ export class TaskFormDialogComponent {
         .pipe(finalize(() => this.submitting.set(false)))
         .subscribe({
           next: () => {
-            this.snackBar.open('Task created', 'Dismiss', { duration: 4000 });
+            this.snackBar.open('Task created', 'Dismiss', { duration: 4000, panelClass: 'success-snackbar' });
             this.dialogRef.close(true);
           },
           error: () => {},
@@ -120,7 +120,7 @@ export class TaskFormDialogComponent {
       .pipe(finalize(() => this.submitting.set(false)))
       .subscribe({
         next: () => {
-          this.snackBar.open('Task updated', 'Dismiss', { duration: 4000 });
+          this.snackBar.open('Task updated', 'Dismiss', { duration: 4000, panelClass: 'success-snackbar' });
           this.dialogRef.close(true);
         },
         error: () => {},

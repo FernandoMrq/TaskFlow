@@ -1,23 +1,37 @@
 .page {
-  padding: 1.5rem 1rem 2rem;
+  padding: var(--space-xl) var(--space-md) var(--space-2xl);
   max-width: 1200px;
   margin: 0 auto;
 }
 
 .toolbar-card {
-  margin-bottom: 1rem;
+  margin-bottom: var(--space-lg);
+  position: relative;
+  overflow: hidden;
+
+  &::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background: var(--accent);
+    pointer-events: none;
+  }
 }
 
 .toolbar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 1rem;
+  gap: var(--space-md);
+  padding-inline-start: var(--space-sm);
 }
 
 .welcome {
   flex: 1 1 200px;
-  color: var(--mat-sys-on-surface-variant);
+  color: var(--text-secondary);
   font-size: 0.9rem;
 }
 
@@ -28,36 +42,36 @@
 
 .grid {
   display: grid;
-  gap: 1rem;
+  gap: var(--space-lg);
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
   min-height: 120px;
 }
 
 .skeleton-grid {
   display: grid;
-  gap: 1rem;
+  gap: var(--space-lg);
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
   min-height: 200px;
   padding: 0.25rem 0;
 }
 
 .skeleton-card {
-  border-radius: 12px;
-  padding: 1rem 1rem 1.25rem;
-  background: color-mix(in srgb, var(--mat-sys-surface-variant) 12%, var(--mat-sys-surface));
-  border: 1px solid color-mix(in srgb, var(--mat-sys-outline-variant) 40%, transparent);
+  border-radius: var(--radius-lg);
+  padding: var(--space-md) var(--space-md) 1.25rem;
+  background: color-mix(in srgb, var(--bg-elevated) 88%, var(--bg-base));
+  border: 1px solid var(--border-subtle);
   min-height: 112px;
 }
 
 .skeleton-line {
   height: 12px;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   margin-bottom: 0.65rem;
   background: linear-gradient(
     90deg,
-    color-mix(in srgb, var(--mat-sys-surface-variant) 55%, var(--mat-sys-surface)) 0%,
-    color-mix(in srgb, var(--mat-sys-surface-variant) 25%, var(--mat-sys-surface)) 50%,
-    color-mix(in srgb, var(--mat-sys-surface-variant) 55%, var(--mat-sys-surface)) 100%
+    color-mix(in srgb, var(--border-strong) 35%, var(--bg-elevated)) 0%,
+    color-mix(in srgb, var(--border-subtle) 55%, var(--bg-elevated)) 50%,
+    color-mix(in srgb, var(--border-strong) 35%, var(--bg-elevated)) 100%
   );
   background-size: 200% 100%;
   animation: skeleton-shimmer 1.2s ease-in-out infinite;
@@ -88,19 +102,17 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 1rem;
-  padding: 2.5rem 1rem;
+  gap: var(--space-md);
+  padding: var(--space-3xl) var(--space-md);
   text-align: center;
 }
 
 .empty {
   margin: 0;
-  color: var(--mat-sys-on-surface-variant);
+  color: var(--text-secondary);
   max-width: 28rem;
 }
 
 mat-paginator {
-  margin-top: 1rem;
-  border-radius: 4px;
-  background-color: color-mix(in srgb, var(--mat-sys-surface-variant) 8%, var(--mat-sys-surface));
+  margin-top: var(--space-md);
 }

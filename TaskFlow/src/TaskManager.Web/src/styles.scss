@@ -1,39 +1,194 @@
-// Include theming for Angular Material with `mat.theme()`.
-// This Sass mixin will define CSS variables that are used for styling Angular Material
-// components according to the Material 3 design spec.
-// Learn more about theming and how to use it for your application's
-// custom components at https://material.angular.dev/guide/theming
+// Angular Material 3 system theming + TaskFlow design tokens (Ballast Lane reference).
+// See `.tasks/Front References/TaskFlow-Design-Spec.md` sections 1 and 3–4.
 @use '@angular/material' as mat;
+
+@import url('https://fonts.googleapis.com/css2?family=Unbounded:wght@300;400;600;800&family=Archivo:wght@300;400;500;600;700;900&display=swap');
 
 html {
   height: 100%;
+  color-scheme: dark;
   @include mat.theme(
     (
       color: (
-        primary: mat.$azure-palette,
-        tertiary: mat.$blue-palette,
+        theme-type: dark,
+        primary: mat.$orange-palette,
       ),
-      typography: Roboto,
+      typography: (
+        plain-family: (Archivo, sans-serif),
+        brand-family: (Unbounded, sans-serif),
+      ),
       density: 0,
     )
   );
 }
 
-body {
-  // Default the application to a light color theme. This can be changed to
-  // `dark` to enable the dark color theme, or to `light dark` to defer to the
-  // user's system settings.
-  color-scheme: light;
+:root {
+  /* Background layers */
+  --bg-base: #0a0a0a;
+  --bg-elevated: #141414;
+  --bg-hover: #1c1c1c;
+  --bg-active: #242424;
 
-  // Set a default background, font and text colors for the application using
-  // Angular Material's system-level CSS variables. Learn more about these
-  // variables at https://material.angular.dev/guide/system-variables
-  background-color: var(--mat-sys-surface);
-  color: var(--mat-sys-on-surface);
-  font: var(--mat-sys-body-medium);
+  /* Borders */
+  --border-subtle: #262626;
+  --border-strong: #3a3a3a;
 
-  // Reset the user agent margin.
-  margin: 0;
-  height: 100%;
+  /* Text */
+  --text-primary: #f5f5f5;
+  --text-secondary: #a3a3a3;
+  --text-tertiary: #525252;
+  --text-inverse: #0a0a0a;
+
+  /* Accent */
+  --accent: #ff5a1f;
+  --accent-hover: #ff6b35;
+  --accent-muted: rgba(255, 90, 31, 0.12);
+  --accent-glow: rgba(255, 90, 31, 0.25);
+
+  /* Semantic status (domain-aligned) */
+  --status-todo-bg: rgba(163, 163, 163, 0.12);
+  --status-todo-fg: #d4d4d4;
+  --status-progress-bg: rgba(255, 90, 31, 0.15);
+  --status-progress-fg: #ff8c5a;
+  --status-done-bg: rgba(74, 222, 128, 0.12);
+  --status-done-fg: #4ade80;
+  --status-overdue-bg: rgba(239, 68, 68, 0.12);
+  --status-overdue-fg: #f87171;
+
+  --font-display: 'Unbounded', sans-serif;
+  --font-body: 'Archivo', sans-serif;
+
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2rem;
+  --space-2xl: 3rem;
+  --space-3xl: 4rem;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
 }
-/* You can add global styles to this file, and also import other style files */
+
+body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--bg-base);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-weight: 400;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Ambient depth (lighter than static mockup; no pointer capture) */
+body::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 380px;
+  background:
+    radial-gradient(ellipse at top right, var(--accent-muted) 0%, transparent 55%),
+    radial-gradient(ellipse at top left, rgba(255, 90, 31, 0.06) 0%, transparent 50%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.015) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.015) 1px, transparent 1px);
+  background-size: 64px 64px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+app-root {
+  position: relative;
+  z-index: 1;
+}
+
+.mat-mdc-card {
+  background: var(--bg-elevated) !important;
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary) !important;
+  border-radius: var(--radius-lg) !important;
+  box-shadow: none !important;
+}
+
+.mat-mdc-raised-button.mat-primary,
+.mat-mdc-unelevated-button.mat-primary,
+.mat-mdc-flat-button.mat-primary {
+  background: var(--accent) !important;
+  color: var(--text-inverse) !important;
+  border-radius: 999px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.02em;
+}
+
+.mat-mdc-outlined-button:not([disabled]),
+.mat-mdc-button:not([disabled]) {
+  border-radius: 999px;
+}
+
+.mat-mdc-form-field {
+  --mdc-outlined-text-field-outline-color: var(--border-subtle);
+  --mdc-outlined-text-field-hover-outline-color: var(--border-strong);
+  --mdc-outlined-text-field-focus-outline-color: var(--accent);
+  --mat-form-field-focus-select-arrow-color: var(--accent);
+  --mat-form-field-filled-caret-color: var(--accent);
+  --mat-form-field-outlined-caret-color: var(--accent);
+}
+
+.mat-mdc-form-field .mat-mdc-text-field-wrapper {
+  background-color: var(--bg-elevated);
+}
+
+.mat-mdc-dialog-container .mdc-dialog__surface {
+  background-color: var(--bg-elevated) !important;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg) !important;
+}
+
+.mat-mdc-snack-bar-container.error-snackbar {
+  --mdc-snackbar-container-color: #2a1010;
+  --mat-snack-bar-button-color: var(--status-overdue-fg);
+  --mat-mdc-snack-bar-supporting-text-color: var(--text-primary);
+}
+
+.mat-mdc-snack-bar-container.success-snackbar {
+  --mdc-snackbar-container-color: #102a18;
+  --mat-snack-bar-button-color: var(--status-done-fg);
+  --mat-mdc-snack-bar-supporting-text-color: var(--text-primary);
+}
+
+.mat-mdc-paginator {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  color: var(--text-secondary);
+}
+
+.mat-toolbar.app-toolbar {
+  background: var(--bg-elevated) !important;
+  border-bottom: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+}
+
+.mat-toolbar.app-toolbar .mat-mdc-button,
+.mat-toolbar.app-toolbar a.mat-mdc-button {
+  color: var(--text-secondary);
+}
+
+.mat-toolbar.app-toolbar .mat-mdc-button:hover,
+.mat-toolbar.app-toolbar a.mat-mdc-button:hover {
+  color: var(--text-primary);
+}
