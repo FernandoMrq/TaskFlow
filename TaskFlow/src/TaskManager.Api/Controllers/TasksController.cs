@@ -26,6 +26,7 @@ namespace TaskManager.Api.Controllers;
 [ApiController]
 [Route("api/tasks")]
 [Authorize]
+[ProducesResponseType(StatusCodes.Status401Unauthorized)]
 public sealed class TasksController : ControllerBase
 {
     /// <summary>JavaScript <c>Date.getTimezoneOffset()</c> — aligns &quot;today&quot; with the browser calendar for due-date validation.</summary>
