@@ -7,9 +7,10 @@ import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { finalize } from 'rxjs';
-import type { TaskDto } from './models/task.models';
-import { TaskService } from './task.service';
+import type { TaskDto } from '../models/task.models';
+import { TaskService } from '../task.service';
 
+/** Data passed to {@link TaskFormDialogComponent} when opened from the tasks page. */
 export type TaskFormDialogData =
   | { mode: 'create' }
   | { mode: 'edit'; task: TaskDto };

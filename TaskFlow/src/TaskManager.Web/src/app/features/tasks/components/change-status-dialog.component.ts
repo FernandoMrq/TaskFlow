@@ -8,10 +8,11 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSelectModule } from '@angular/material/select';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { finalize } from 'rxjs';
-import type { TaskStatus } from './models/task.models';
-import { allowedNextStatuses } from './task-status';
-import { TaskService } from './task.service';
+import type { TaskStatus } from '../models/task.models';
+import { allowedNextStatuses } from '../task-status';
+import { TaskService } from '../task.service';
 
+/** Payload for {@link ChangeStatusDialogComponent} — identifies the task and current status. */
 export interface ChangeStatusDialogData {
   taskId: string;
   title: string;

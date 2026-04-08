@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialogModule } from '@angular/material/dialog';
 
+/** Title of the task shown in {@link ConfirmDeleteDialogComponent}. */
 export interface ConfirmDeleteDialogData {
   title: string;
 }

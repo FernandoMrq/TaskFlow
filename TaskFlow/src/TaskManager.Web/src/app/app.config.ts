@@ -5,8 +5,8 @@ import { provideRouter } from '@angular/router';
 import { MatSnackBarModule } from '@angular/material/snack-bar';
 
 import { routes } from './app.routes';
-import { errorInterceptor } from './core/http/error.interceptor';
-import { jwtInterceptor } from './core/http/jwt.interceptor';
+import { errorInterceptor } from './shared/http/error.interceptor';
+import { jwtInterceptor } from './shared/http/jwt.interceptor';
 
 export const appConfig: ApplicationConfig = {
   providers: [

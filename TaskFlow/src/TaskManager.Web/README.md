@@ -9,15 +9,28 @@ This section documents the current layout in this repository and a recommended l
 ### Current layout in this repo
 
 - `src/app/app.ts`, `app.html`, `app.scss`, `app.config.ts`, `app.routes.ts`: application shell, root wiring, and route definitions.
-- `src/app/core/auth`: authentication concerns (`auth.service.ts`, `auth.guard.ts`, storage keys).
-- `src/app/core/http`: cross-cutting HTTP concerns (JWT and error interceptors).
-- `src/app/core/models`: shared models for cross-feature core concerns (for example auth DTOs).
-- `src/app/shared/components`: reusable UI building blocks shared across features (for example `status-badge.component.ts`).
-- `src/app/features/login` and `src/app/features/register`: account access flows.
-- `src/app/features/tasks`: primary feature area (page, dialogs, cards, service, and feature models).
+- `src/app/auth`: identity and session (`auth.service.ts`, `auth.guard.ts`, storage keys).
+- `src/app/shared/http`: cross-cutting HTTP concerns (JWT and error interceptors).
+- `src/app/shared/models`: shared DTOs reused across features (for example auth request/response types).
+- `src/app/pages/login`, `src/app/pages/register`, `src/app/pages/tasks`: lazy-loaded route containers.
+- `src/app/features/tasks`: tasks domain (`task.service.ts`, `task-status.ts`, `models/`, and task UI under `components/` — card, dialogs, status badge).
 - `src/environments`: environment-specific API configuration.
 
 This structure is intentionally compact for the challenge scope and keeps related code close to its feature.
+
+#### Move map (P-10)
+
+Mechanical refactor (slice **P-10**, 2026-04-08) aligned the tree with the recommended **pages / components / shared / auth** layering:
+
+| From | To |
+|------|-----|
+| `src/app/core/auth/*` | `src/app/auth/*` |
+| `src/app/core/http/*` | `src/app/shared/http/*` |
+| `src/app/core/models/auth.models.ts` | `src/app/shared/models/auth.models.ts` |
+
+Task-scoped UI (card, dialogs, status badge) lives under `src/app/features/tasks/components/` in this repo; that layout was not part of this P-10 batch.
+
+**Routing URLs:** unchanged (`/`, `/login`, `/register`, `/tasks`). **Lazy `loadComponent` paths:** unchanged (still under `pages/`).
 
 ### Recommended layout for larger codebases
 
@@ -34,7 +47,7 @@ Rationale: this improves discoverability, keeps dependencies directional, and av
 ### Evaluator talking points (live review script)
 
 - The current structure is intentionally minimal and feature-first for a small-to-medium assessment project.
-- Core boundaries already exist (`core/auth`, `core/http`) to keep cross-cutting concerns out of feature pages.
+- Cross-cutting boundaries use `auth/` and `shared/http` so feature pages stay thin.
 - Route-level lazy loading is in place, and tasks remain the main bounded feature area.
 - For a larger team/app, `pages/components/shared/auth` layering improves onboarding and reduces coupling.
 - Test placement should follow the same boundaries: page tests near pages, component tests near components, and service tests near domain-facing services.

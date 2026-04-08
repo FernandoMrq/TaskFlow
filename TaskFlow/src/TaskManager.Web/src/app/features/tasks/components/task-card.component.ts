@@ -2,10 +2,13 @@ import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
-import type { TaskSummaryDto } from './models/task.models';
-import { StatusBadgeComponent } from '../../shared/components/status-badge.component';
-import { allowedNextStatuses, isClientOverdue, isDoneStatus } from './task-status';
+import type { TaskSummaryDto } from '../models/task.models';
+import { allowedNextStatuses, isClientOverdue, isDoneStatus } from '../task-status';
+import { StatusBadgeComponent } from './status-badge.component';
 
+/**
+ * Presentational card for a single task summary: status badge, due date, and action affordances.
+ */
 @Component({
   selector: 'app-task-card',
   imports: [MatCardModule, MatButtonModule, DatePipe, StatusBadgeComponent],

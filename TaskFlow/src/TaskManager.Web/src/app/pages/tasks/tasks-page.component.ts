@@ -7,16 +7,16 @@ import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatSelectModule } from '@angular/material/select';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { finalize } from 'rxjs';
-import { AuthService } from '../../core/auth/auth.service';
-import { ChangeStatusDialogComponent } from './change-status-dialog.component';
-import { ConfirmDeleteDialogComponent } from './confirm-delete-dialog.component';
-import type { TaskSummaryDto } from './models/task.models';
-import { TaskCardComponent } from './task-card.component';
-import { TaskFormDialogComponent } from './task-form-dialog.component';
-import { TaskService } from './task.service';
+import { ChangeStatusDialogComponent } from '../../features/tasks/components/change-status-dialog.component';
+import { ConfirmDeleteDialogComponent } from '../../features/tasks/components/confirm-delete-dialog.component';
+import { TaskCardComponent } from '../../features/tasks/components/task-card.component';
+import { TaskFormDialogComponent } from '../../features/tasks/components/task-form-dialog.component';
+import { AuthService } from '../../auth/auth.service';
+import type { TaskSummaryDto } from '../../features/tasks/models/task.models';
+import { TaskService } from '../../features/tasks/task.service';
 
 /**
- * Route entry for the tasks feature: loads lists, opens dialogs, and coordinates `TaskService` calls.
+ * Route entry for `/tasks`: loads lists, opens dialogs, and coordinates {@link TaskService} calls.
  * Presentation is delegated to child components (cards, dialogs) per Appendix A.13 (page vs. components).
  */
 @Component({

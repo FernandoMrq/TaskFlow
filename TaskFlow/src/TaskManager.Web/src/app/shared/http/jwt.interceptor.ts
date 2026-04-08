@@ -1,5 +1,5 @@
 import { HttpInterceptorFn } from '@angular/common/http';
-import { AUTH_TOKEN_STORAGE_KEY } from '../auth/auth-storage.keys';
+import { AUTH_TOKEN_STORAGE_KEY } from '../../auth/auth-storage.keys';
 
 function isAnonymousAuthPath(url: string): boolean {
   const path = url.toLowerCase();

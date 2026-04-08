@@ -6,10 +6,13 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { Router, RouterLink } from '@angular/router';
-import { AuthService } from '../../core/auth/auth.service';
+import { AuthService } from '../../auth/auth.service';
 
+/**
+ * Standalone route page for `/register` — new account registration using {@link AuthService}.
+ */
 @Component({
-  selector: 'app-login',
+  selector: 'app-register',
   imports: [
     ReactiveFormsModule,
     MatCardModule,
@@ -19,18 +22,19 @@ import { AuthService } from '../../core/auth/auth.service';
     MatProgressSpinnerModule,
     RouterLink,
   ],
-  templateUrl: './login.component.html',
-  styleUrl: './login.component.scss',
+  templateUrl: './register.component.html',
+  styleUrl: './register.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class LoginComponent implements OnInit {
+export class RegisterComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
 
   readonly form = this.fb.nonNullable.group({
+    name: ['', [Validators.required, Validators.minLength(1)]],
     email: ['', [Validators.required, Validators.email]],
-    password: ['', [Validators.required, Validators.minLength(1)]],
+    password: ['', [Validators.required, Validators.minLength(8)]],
   });
 
   readonly submitting = signal(false);
@@ -47,8 +51,8 @@ export class LoginComponent implements OnInit {
       return;
     }
     this.submitting.set(true);
-    const { email, password } = this.form.getRawValue();
-    this.auth.login({ email, password }).subscribe({
+    const { name, email, password } = this.form.getRawValue();
+    this.auth.register({ name, email, password }).subscribe({
       next: () => {
         this.submitting.set(false);
         void this.router.navigate(['/tasks']);
