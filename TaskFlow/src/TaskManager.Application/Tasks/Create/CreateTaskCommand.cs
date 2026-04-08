@@ -9,4 +9,7 @@ public sealed class CreateTaskCommand
     public string? Description { get; init; }
 
     public DateTime? DueDate { get; init; }
+
+    /// <summary>Optional: JavaScript <c>Date.getTimezoneOffset()</c> for calendar "today" when validating due dates.</summary>
+    public int? ClientTimezoneOffsetMinutes { get; init; }
 }

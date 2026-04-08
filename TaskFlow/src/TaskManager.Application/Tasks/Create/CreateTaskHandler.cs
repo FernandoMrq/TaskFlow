@@ -27,7 +27,12 @@ public sealed class CreateTaskHandler
         DomainTask task;
         try
         {
-            task = DomainTask.Create(command.UserId, command.Title, command.Description, command.DueDate);
+            task = DomainTask.Create(
+                command.UserId,
+                command.Title,
+                command.Description,
+                command.DueDate,
+                command.ClientTimezoneOffsetMinutes);
         }
         catch (DomainException ex)
         {

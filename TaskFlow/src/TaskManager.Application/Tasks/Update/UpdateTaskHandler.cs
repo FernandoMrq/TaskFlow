@@ -36,7 +36,7 @@ public sealed class UpdateTaskHandler
 
         try
         {
-            task.Update(command.Title, command.Description, command.DueDate);
+            task.Update(command.Title, command.Description, command.DueDate, command.ClientTimezoneOffsetMinutes);
         }
         catch (DomainException ex)
         {

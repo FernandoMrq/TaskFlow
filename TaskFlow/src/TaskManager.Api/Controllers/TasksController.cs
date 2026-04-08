@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
@@ -20,6 +21,9 @@ namespace TaskManager.Api.Controllers;
 [Authorize]
 public sealed class TasksController : ControllerBase
 {
+    /// <summary>JavaScript <c>Date.getTimezoneOffset()</c> — aligns "today" with the browser calendar.</summary>
+    internal const string TimezoneOffsetMinutesHeader = "X-Timezone-Offset-Minutes";
+
     private readonly CreateTaskHandler _create;
     private readonly GetTaskHandler _get;
     private readonly ListTasksHandler _list;
@@ -60,7 +64,8 @@ public sealed class TasksController : ControllerBase
                 UserId = userId.Value,
                 Title = body.Title,
                 Description = body.Description,
-                DueDate = body.DueDate
+                DueDate = body.DueDate,
+                ClientTimezoneOffsetMinutes = TryParseTimezoneOffsetMinutes()
             },
             cancellationToken).ConfigureAwait(false);
 
@@ -136,7 +141,8 @@ public sealed class TasksController : ControllerBase
                 UserId = userId.Value,
                 Title = body.Title,
                 Description = body.Description,
-                DueDate = body.DueDate
+                DueDate = body.DueDate,
+                ClientTimezoneOffsetMinutes = TryParseTimezoneOffsetMinutes()
             },
             cancellationToken).ConfigureAwait(false);
 
@@ -193,5 +199,28 @@ public sealed class TasksController : ControllerBase
     {
         var v = User.FindFirst(JwtRegisteredClaimNames.Sub)?.Value;
         return Guid.TryParse(v, out var id) ? id : null;
+    }
+
+    private int? TryParseTimezoneOffsetMinutes()
+    {
+        if (!Request.Headers.TryGetValue(TimezoneOffsetMinutesHeader, out var values))
+        {
+            return null;
+        }
+
+        var s = values.ToString();
+        if (string.IsNullOrWhiteSpace(s) ||
+            !int.TryParse(s, NumberStyles.Integer, CultureInfo.InvariantCulture, out var m))
+        {
+            return null;
+        }
+
+        // JS getTimezoneOffset() is typically within ±720; allow a bit of slack for edge zones.
+        if (m is < -840 or > 840)
+        {
+            return null;
+        }
+
+        return m;
     }
 }

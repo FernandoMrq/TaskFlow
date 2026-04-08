@@ -19,7 +19,7 @@ public sealed class Task : AggregateRoot
     {
     }
 
-    public static Task Create(Guid userId, string title, string? description, DateTime? dueDate)
+    public static Task Create(Guid userId, string title, string? description, DateTime? dueDate, int? clientTimezoneOffsetMinutes = null)
     {
         var task = new Task
         {
@@ -28,7 +28,7 @@ public sealed class Task : AggregateRoot
             Title = TaskTitle.Create(title),
             Description = TaskDescription.Create(description),
             Status = DomainTaskStatus.Todo,
-            DueDate = DueDate.CreateForNew(dueDate),
+            DueDate = DueDate.CreateForNew(dueDate, clientTimezoneOffsetMinutes),
             CreatedAt = DateTime.UtcNow,
             UpdatedAt = DateTime.UtcNow
         };
@@ -79,7 +79,7 @@ public sealed class Task : AggregateRoot
             DateTimeOffset.UtcNow));
     }
 
-    public void Update(string title, string? description, DateTime? dueDate)
+    public void Update(string title, string? description, DateTime? dueDate, int? clientTimezoneOffsetMinutes = null)
     {
         if (Status == DomainTaskStatus.Done)
         {
@@ -88,7 +88,7 @@ public sealed class Task : AggregateRoot
 
         Title = TaskTitle.Create(title);
         Description = TaskDescription.Create(description);
-        DueDate = DueDate.CreateForNew(dueDate);
+        DueDate = DueDate.CreateForNew(dueDate, clientTimezoneOffsetMinutes);
         UpdatedAt = DateTime.UtcNow;
 
         RaiseDomainEvent(new TaskUpdatedEvent(Id, UserId, DateTimeOffset.UtcNow));
