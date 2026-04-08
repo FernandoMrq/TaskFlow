@@ -1,5 +1,8 @@
 namespace TaskManager.Domain;
 
+/// <summary>
+/// Equality by structural components rather than reference identity (DDD value object baseline).
+/// </summary>
 public abstract class ValueObject : IEquatable<ValueObject>
 {
     protected ValueObject()

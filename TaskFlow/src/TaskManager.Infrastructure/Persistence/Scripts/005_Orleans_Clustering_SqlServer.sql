@@ -1,3 +1,10 @@
+-- ============================================================================
+-- 005_Orleans_Clustering_SqlServer.sql
+-- ----------------------------------------------------------------------------
+-- Orleans ADO.NET clustering: membership tables and OrleansQuery rows for silo
+-- lifecycle (IAmAlive, version row, etc.). Upstream Orleans SQL Server script;
+-- ordering: run after 004 (OrleansQuery must exist for INSERT ... SELECT).
+-- ============================================================================
 -- For each deployment, there will be only one (active) membership version table version column which will be updated periodically.
 IF OBJECT_ID(N'[OrleansMembershipVersionTable]', 'U') IS NULL
 CREATE TABLE OrleansMembershipVersionTable

@@ -1,10 +1,18 @@
--- 008: Idempotent demo users and tasks (fixed GUIDs). Applied by SqlServerDatabaseMigrator after Orleans schema.
--- Anchor: all non-NULL due_date values are strictly after 2026-04-09 (seed contract).
--- Status values: Todo, InProgress, Done (Domain TaskStatus string form).
--- Users (password Demo#2026! — Argon2id hashes from .tasks/users.json):
---   demo@taskflow.local     id = 1ad4232f-68f2-42c9-a04a-7c3755e1e69f
---   reviewer@taskflow.local id = 45874c56-7c03-4c33-bc35-d87af4f59661
--- Note: Calendar "overdue" rows are not seeded: past due dates would conflict with the due_date anchor rule; use filters once real time passes.
+-- ============================================================================
+-- 008_DemoSeed_Data.sql
+-- ----------------------------------------------------------------------------
+-- Idempotent demo data (MERGE on fixed GUIDs) for local evaluation. Applied
+-- after application tables and Orleans scripts. Password for seeded users:
+-- Demo#2026! (Argon2id encodings as stored below / .tasks/users.json).
+--
+-- Anchor: non-NULL due_date values are after 2026-04-09 (seed contract).
+-- Status strings match domain TaskStatus (Todo, InProgress, Done).
+-- No "overdue" seed rows: past due dates would violate the anchor; use filters
+-- once wall-clock passes those dates.
+--
+-- Users: demo@taskflow.local (1ad4232f-68f2-42c9-a04a-7c3755e1e69f),
+--        reviewer@taskflow.local (45874c56-7c03-4c33-bc35-d87af4f59661).
+-- ============================================================================
 SET NOCOUNT ON;
 
 

@@ -7,6 +7,12 @@ using TaskManager.Application.Interfaces;
 
 namespace TaskManager.Infrastructure.Security;
 
+/// <summary>
+/// Issues signed JWT access tokens for authenticated users (HS256, symmetric key from configuration).
+/// </summary>
+/// <remarks>
+/// Claims include <c>sub</c> (user id), email, name, and <see cref="ClaimTypes.NameIdentifier"/> for framework compatibility.
+/// </remarks>
 public sealed class JwtProvider : IJwtProvider
 {
     private readonly JwtOptions _options;
@@ -16,6 +22,13 @@ public sealed class JwtProvider : IJwtProvider
         _options = options.Value;
     }
 
+    /// <summary>
+    /// Creates a bearer token for the given user identity.
+    /// </summary>
+    /// <param name="userId">Subject id; emitted as <c>sub</c>.</param>
+    /// <param name="email">Email claim.</param>
+    /// <param name="name">Display name claim.</param>
+    /// <returns>Compact serialized JWT string.</returns>
     public string CreateToken(Guid userId, string email, string name)
     {
         var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_options.SigningKey));

@@ -1,5 +1,11 @@
--- Orleans ADO.NET clustering migration (3.7.0+): required by Orleans 8.x membership (CleanupDefunctSiloEntriesKey).
--- Source: https://github.com/dotnet/orleans/blob/main/src/AdoNet/Orleans.Clustering.AdoNet/Migrations/SQLServer-Clustering-3.7.0.sql
+-- ============================================================================
+-- 007_Orleans_Clustering_CleanupDefunct_SqlServer.sql
+-- ----------------------------------------------------------------------------
+-- Adds CleanupDefunctSiloEntriesKey to OrleansQuery (Orleans 8.x membership).
+-- Idempotent INSERT ... WHERE NOT EXISTS. Source template:
+-- https://github.com/dotnet/orleans/blob/main/src/AdoNet/Orleans.Clustering.AdoNet/Migrations/SQLServer-Clustering-3.7.0.sql
+-- Run after 005 so OrleansQuery exists.
+-- ============================================================================
 INSERT INTO OrleansQuery(QueryKey, QueryText)
 SELECT
 	'CleanupDefunctSiloEntriesKey',

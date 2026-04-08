@@ -3,6 +3,9 @@ using DomainTaskStatus = TaskManager.Domain.ValueObjects.TaskStatus;
 
 namespace TaskManager.Domain;
 
+/// <summary>
+/// Persistence port for <see cref="TaskManager.Domain.Aggregates.Tasks.Task"/> — relational source of truth for lists and FKs to users.
+/// </summary>
 public interface ITaskRepository
 {
     Task SaveAsync(DomainTask task, CancellationToken cancellationToken = default);

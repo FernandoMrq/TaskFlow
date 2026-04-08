@@ -4,6 +4,9 @@ using TaskManager.Domain.Aggregates.Users;
 
 namespace TaskManager.Infrastructure.Persistence;
 
+/// <summary>
+/// <see cref="IUserRepository"/> implementation using Microsoft.Data.SqlClient with parameterized queries only.
+/// </summary>
 public sealed class SqlUserRepository : IUserRepository
 {
     private readonly IDbConnectionFactory _connectionFactory;

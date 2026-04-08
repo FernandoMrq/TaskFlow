@@ -2,6 +2,13 @@ using TaskManager.Domain;
 
 namespace TaskManager.Domain.ValueObjects;
 
+/// <summary>
+/// Calendar due date for a task, stored as UTC <see cref="DateTime"/> with date-level validation for new input.
+/// </summary>
+/// <remarks>
+/// Use <see cref="CreateForNew"/> when accepting user/API input (rejects past calendar days relative to the client).
+/// Use <see cref="Reconstitute"/> when loading persisted rows (overdue tasks may legitimately have past dates).
+/// </remarks>
 public sealed class DueDate : ValueObject
 {
     public DateTime Value { get; }
@@ -53,7 +60,12 @@ public sealed class DueDate : ValueObject
         return DateOnly.FromDateTime(utcNow.AddMinutes(-clientTimezoneOffsetMinutes.Value));
     }
 
-    /// <summary>For rehydration from persistence — accepts any date.</summary>
+    /// <summary>
+    /// Reconstitutes a due date from persisted data without rejecting past dates.
+    /// </summary>
+    /// <remarks>
+    /// Required for materializing entities from the database; overdue tasks remain valid.
+    /// </remarks>
     public static DueDate? Reconstitute(DateTime? value)
         => value is null ? null : new DueDate(value.Value);
 

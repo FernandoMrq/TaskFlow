@@ -3,6 +3,15 @@ using Orleans.Runtime;
 
 namespace TaskManager.Infrastructure.Grains;
 
+/// <summary>
+/// Orleans projection for a single task: persistent grain state for fast activation and single-writer concurrency per task key.
+/// </summary>
+/// <remarks>
+/// <para>Grain state (ADO.NET storage) supports low-latency reads and writes keyed by task id.
+/// The relational <c>tasks</c> table supports queryable lists and foreign keys to users; the application layer writes both
+/// (see <see cref="TaskManager.Application.Tasks.Create.CreateTaskHandler"/> and <see cref="TaskGrainSync"/>).</para>
+/// <para>In production, dual-write is often replaced by event sourcing or CQRS projections.</para>
+/// </remarks>
 public sealed class TaskGrain : Grain, ITaskGrain
 {
     private readonly IPersistentState<TaskGrainState> _state;

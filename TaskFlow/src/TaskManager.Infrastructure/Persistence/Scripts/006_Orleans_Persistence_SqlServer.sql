@@ -1,3 +1,11 @@
+-- ============================================================================
+-- 006_Orleans_Persistence_SqlServer.sql
+-- ----------------------------------------------------------------------------
+-- Orleans ADO.NET grain persistence (e.g. TaskGrain state via PersistentState).
+-- Defines storage table shape and OrleansQuery entries for read/write/clear.
+-- Upstream Orleans template — hash-based indexing rationale remains in comments below.
+-- Ordering: after clustering scripts when applying full stack in one database.
+-- ============================================================================
 -- The design criteria for this table are:
 --
 -- 1. It can contain arbitrary content serialized as binary, XML or JSON. These formats

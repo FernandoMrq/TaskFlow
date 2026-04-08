@@ -1,3 +1,13 @@
+-- ============================================================================
+-- 003_CreateEventLogTable.sql
+-- ----------------------------------------------------------------------------
+-- Append-only log of domain events for tasks (audit and troubleshooting).
+-- Populated from the application dispatch path alongside Orleans stream fan-out;
+-- complements in-memory/stream processing and supports SQL-side inspection.
+--
+-- Not a replacement for grain state or the tasks table — see dual-write notes
+-- in application handlers and README.
+-- ============================================================================
 IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'task_event_log')
 BEGIN
     CREATE TABLE task_event_log (

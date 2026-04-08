@@ -2,6 +2,9 @@ using TaskManager.Domain;
 
 namespace TaskManager.Infrastructure.Persistence;
 
+/// <summary>
+/// Appends domain events to <c>task_event_log</c> as JSON payloads (dual-write with stream dispatch).
+/// </summary>
 public sealed class SqlEventLogRepository : IEventLogRepository
 {
     private readonly IDbConnectionFactory _connectionFactory;

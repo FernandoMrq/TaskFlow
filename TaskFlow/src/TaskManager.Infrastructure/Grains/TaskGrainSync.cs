@@ -4,6 +4,9 @@ using TaskManager.Domain;
 
 namespace TaskManager.Infrastructure.Grains;
 
+/// <summary>
+/// <see cref="TaskManager.Application.Interfaces.ITaskGrainSync"/> implementation: pushes committed SQL state into <see cref="ITaskGrain"/>.
+/// </summary>
 public sealed class TaskGrainSync : ITaskGrainSync
 {
     private readonly IGrainFactory _grainFactory;

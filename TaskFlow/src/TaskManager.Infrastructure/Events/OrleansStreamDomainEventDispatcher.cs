@@ -5,6 +5,12 @@ using TaskManager.Domain;
 
 namespace TaskManager.Infrastructure.Events;
 
+/// <summary>
+/// Publishes domain events to Orleans streams (per-user stream id) so grains and other subscribers can react asynchronously.
+/// </summary>
+/// <remarks>
+/// Registered with <see cref="CompositeDomainEventDispatcher"/> alongside SQL persistence: event log plus stream fan-out.
+/// </remarks>
 public sealed class OrleansStreamDomainEventDispatcher
 {
     public const string StreamProviderName = "TaskEventStream";

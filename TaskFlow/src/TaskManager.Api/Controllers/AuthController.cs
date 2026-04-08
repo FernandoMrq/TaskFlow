@@ -8,6 +8,9 @@ using TaskManager.Application.DTOs;
 
 namespace TaskManager.Api.Controllers;
 
+/// <summary>
+/// Anonymous registration and login endpoints; returns JWT bearer tokens on success.
+/// </summary>
 [ApiController]
 [Route("api/auth")]
 [AllowAnonymous]
@@ -22,6 +25,10 @@ public sealed class AuthController : ControllerBase
         _login = login;
     }
 
+    /// <summary>Registers a new user and returns a JWT.</summary>
+    /// <param name="body">Email, password, and display name.</param>
+    /// <param name="cancellationToken">Request cancellation.</param>
+    /// <returns>201 with token payload; 400 validation; 409 duplicate email.</returns>
     [HttpPost("register")]
     [ProducesResponseType(typeof(AuthResponse), StatusCodes.Status201Created)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
@@ -40,6 +47,10 @@ public sealed class AuthController : ControllerBase
         return this.ToCreatedResult(result);
     }
 
+    /// <summary>Authenticates a user and returns a JWT.</summary>
+    /// <param name="body">Email and password.</param>
+    /// <param name="cancellationToken">Request cancellation.</param>
+    /// <returns>200 with token payload; 401 on invalid credentials.</returns>
     [HttpPost("login")]
     [ProducesResponseType(typeof(AuthResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]

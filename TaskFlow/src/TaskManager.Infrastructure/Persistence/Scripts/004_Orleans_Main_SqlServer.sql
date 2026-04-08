@@ -1,3 +1,11 @@
+-- ============================================================================
+-- 004_Orleans_Main_SqlServer.sql
+-- ----------------------------------------------------------------------------
+-- Orleans ADO.NET main script: enables snapshot isolation for throughput and
+-- creates OrleansQuery (operational SQL registry). Sourced from the Orleans
+-- SQL Server template — do not rename parameters/columns Orleans binds by name.
+-- See the following block comment for upstream implementation notes.
+-- ============================================================================
 /*
 Implementation notes:
 

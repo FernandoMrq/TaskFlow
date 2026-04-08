@@ -1,3 +1,12 @@
+-- ============================================================================
+-- 001_CreateUsersTable.sql
+-- ----------------------------------------------------------------------------
+-- Application table for registered users (credentials and profile fields).
+-- Relational data for auth and as the parent of tasks.user_id; Orleans uses its
+-- own system tables for clustering and grain storage.
+--
+-- Written by registration flows; not duplicated in grain state for the user record.
+-- ============================================================================
 IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'users')
 BEGIN
     CREATE TABLE users (

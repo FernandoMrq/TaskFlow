@@ -3,7 +3,9 @@ using TaskManager.Api.Extensions;
 
 namespace TaskManager.Api.Middleware;
 
-/// <summary>Last-resort handler for unhandled exceptions — RFC 7807 Problem Details with <c>traceId</c>.</summary>
+/// <summary>
+/// Safety net for unhandled exceptions: returns RFC 7807 Problem Details with <c>traceId</c> and avoids raw stack traces outside development/testing.
+/// </summary>
 public sealed class ExceptionMiddleware
 {
     private readonly RequestDelegate _next;

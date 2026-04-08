@@ -12,9 +12,14 @@ import type {
   UpdateTaskRequest,
 } from './models/task.models';
 
-/** Must match TaskManager.Api Controllers.TasksController.TimezoneOffsetMinutesHeader */
+/** Must match `TasksController.TimezoneOffsetMinutesHeader` in TaskManager.Api. */
 const TIMEZONE_OFFSET_MINUTES_HEADER = 'X-Timezone-Offset-Minutes';
 
+/**
+ * HTTP client for `/api/tasks` — list, CRUD, and status changes.
+ *
+ * @remarks Mutating calls send `X-Timezone-Offset-Minutes` so the API aligns "today" with the browser calendar for due-date rules.
+ */
 @Injectable({ providedIn: 'root' })
 export class TaskService {
   private readonly http = inject(HttpClient);

@@ -6,6 +6,12 @@ import { environment } from '../../../environments/environment';
 import type { AuthResponse, AuthUser, LoginRequest, RegisterRequest } from '../models/auth.models';
 import { AUTH_TOKEN_STORAGE_KEY, AUTH_USER_STORAGE_KEY } from './auth-storage.keys';
 
+/**
+ * Session state (JWT + user profile) with localStorage hydration; used by guards and HTTP interceptors.
+ *
+ * @remarks Persists across full page reloads so deep links and refresh keep the session without a
+ * server-side session store (stateless API). Corrupt or partial storage is cleared on hydrate failure.
+ */
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly http = inject(HttpClient);

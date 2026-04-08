@@ -1,7 +1,3 @@
-// Integration tests against a real SQL Server instance (Testcontainers).
-// Validates actual database behavior (SqlClient, migration scripts, soft-delete reads) alongside
-// fast Moq/fake-based tests in Application and API layers.
-
 using System.Text;
 using System.Text.Json;
 using DotNet.Testcontainers.Images;

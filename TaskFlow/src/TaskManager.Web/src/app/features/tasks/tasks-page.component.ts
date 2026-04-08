@@ -15,6 +15,10 @@ import { TaskCardComponent } from './task-card.component';
 import { TaskFormDialogComponent } from './task-form-dialog.component';
 import { TaskService } from './task.service';
 
+/**
+ * Route entry for the tasks feature: loads lists, opens dialogs, and coordinates `TaskService` calls.
+ * Presentation is delegated to child components (cards, dialogs) per Appendix A.13 (page vs. components).
+ */
 @Component({
   selector: 'app-tasks-page',
   imports: [

@@ -1,5 +1,8 @@
 namespace TaskManager.Application.Common;
 
+/// <summary>
+/// Typed application error paired with a message; carried in <see cref="Result"/> / <see cref="Result{T}"/> instead of exceptions on the happy path.
+/// </summary>
 public sealed record AppError(ErrorType Type, string Message)
 {
     public static AppError NotFound(string message = "Resource not found.") =>

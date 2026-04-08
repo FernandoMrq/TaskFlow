@@ -2,6 +2,9 @@ using DomainUser = TaskManager.Domain.Aggregates.Users.User;
 
 namespace TaskManager.Domain;
 
+/// <summary>
+/// Persistence port for <see cref="TaskManager.Domain.Aggregates.Users.User"/> (credentials and profile fields for auth handlers).
+/// </summary>
 public interface IUserRepository
 {
     Task<bool> ExistsByEmailAsync(string email, CancellationToken cancellationToken = default);

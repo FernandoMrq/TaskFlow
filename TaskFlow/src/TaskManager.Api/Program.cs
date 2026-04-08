@@ -1,3 +1,23 @@
+// ============================================================================
+// TaskFlow API — Composition Root
+// ----------------------------------------------------------------------------
+// Co-hosts the Orleans silo and ASP.NET Core Web API in a single process.
+//
+// Stack:
+//   - .NET 8 + ASP.NET MVC controllers (no Minimal API per project constraints)
+//   - Orleans 10 (silo + streams + ADO.NET persistence/clustering)
+//   - SQL Server via Microsoft.Data.SqlClient (no EF, no Dapper)
+//   - JWT Bearer authentication (manual claims; no ASP.NET Identity)
+//
+// Persistence strategy (dual-write):
+//   - Orleans grain state → OrleansStorage table (fast activation, single-writer per task)
+//   - Application data    → users + tasks tables (queryability + FK integrity)
+//   - Domain events       → task_event_log + Orleans streams (MemoryStreams in dev)
+//
+// In production, stream transport would typically move to durable providers (e.g. Azure).
+// ============================================================================
+
+using System.Reflection;
 using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Mvc;
@@ -47,8 +67,17 @@ builder.Services.AddSwaggerGen(options =>
             Array.Empty<string>()
         }
     });
+
+    var apiXml = Path.Combine(
+        AppContext.BaseDirectory,
+        $"{Assembly.GetExecutingAssembly().GetName().Name}.xml");
+    if (File.Exists(apiXml))
+    {
+        options.IncludeXmlComments(apiXml, includeControllerXmlComments: true);
+    }
 });
 
+// Application and infrastructure registrations (repositories, dispatchers, Orleans client wiring).
 builder.Services.AddTaskFlowApplication();
 builder.Services.AddTaskFlowInfrastructure(builder.Configuration);
 
@@ -109,6 +138,7 @@ builder.Services.AddCors(options =>
 var clusterId = builder.Configuration["Orleans:ClusterId"] ?? "TaskFlow";
 var serviceId = builder.Configuration["Orleans:ServiceId"] ?? "TaskFlow";
 
+// Silo runs in-process with Kestrel: grains and streams share the same process as HTTP.
 builder.Host.UseOrleans((context, siloBuilder) =>
 {
     if (context.HostingEnvironment.IsEnvironment("Testing"))
@@ -168,6 +198,7 @@ var app = builder.Build();
 
 app.UseMiddleware<ExceptionMiddleware>();
 
+// Apply versioned SQL scripts for application tables (users, tasks, event log) — separate from Orleans system tables.
 if (!app.Environment.IsEnvironment("Testing"))
 {
     await using (var scope = app.Services.CreateAsyncScope())

@@ -6,6 +6,15 @@ using DomainTask = TaskManager.Domain.Aggregates.Tasks.Task;
 
 namespace TaskManager.Application.Tasks.Create;
 
+/// <summary>
+/// Orchestrates task creation across the relational store, domain-event dispatch, and Orleans grain projection.
+/// </summary>
+/// <remarks>
+/// <para>Typical flow: create the aggregate (raising <see cref="TaskCreatedEvent"/>), persist to the relational
+/// <c>tasks</c> table, dispatch domain events (composite SQL log + Orleans streams), then project into the grain via
+/// <see cref="ITaskGrainSync.AfterTaskCommittedAsync"/>.</para>
+/// <para>When the aggregate throws <see cref="DomainException"/>, the API maps that to <see cref="AppError.DomainRule"/> (HTTP 422).</para>
+/// </remarks>
 public sealed class CreateTaskHandler
 {
     private readonly ITaskRepository _taskRepository;
@@ -27,6 +36,7 @@ public sealed class CreateTaskHandler
         DomainTask task;
         try
         {
+            // 1. Create aggregate: validates invariants and records TaskCreatedEvent on the entity.
             task = DomainTask.Create(
                 command.UserId,
                 command.Title,
@@ -39,16 +49,19 @@ public sealed class CreateTaskHandler
             return Result<TaskDto>.Fail(AppError.DomainRule(ex.Message));
         }
 
+        // 2. Persist to the relational `tasks` table (queryable source of truth for lists/repository reads).
         await _taskRepository.SaveAsync(task, cancellationToken);
 
-        // Dual-write ordering: domain first, persistence, then domain events and grain/stream hooks.
+        // 3. Dispatch domain events (composite: SQL event log + Orleans streams) after the row exists.
         foreach (var evt in task.DomainEvents)
         {
             await _dispatcher.DispatchAsync(evt, cancellationToken);
         }
 
+        // 4. Project into TaskGrain from persisted state (second leg of dual-write with grain storage).
         await _taskGrainSync.AfterTaskCommittedAsync(task.Id, cancellationToken);
 
+        // 5. Clear in-memory domain events (already dispatched; avoids duplicate publish on reuse).
         task.ClearDomainEvents();
 
         return Result<TaskDto>.Ok(TaskDto.FromDomain(task));

@@ -2,6 +2,19 @@ using TaskManager.Domain;
 
 namespace TaskManager.Domain.ValueObjects;
 
+/// <summary>
+/// Represents a task lifecycle status and enforces allowed transitions.
+/// </summary>
+/// <remarks>
+/// State machine (from <see cref="CanTransitionTo"/>):
+/// <list type="bullet">
+/// <item><description>Todo → InProgress ✓</description></item>
+/// <item><description>Todo → Done ✗ (must go through InProgress)</description></item>
+/// <item><description>InProgress → Done ✓</description></item>
+/// <item><description>InProgress → Todo ✓ (reopen)</description></item>
+/// <item><description>Done → * ✗ (terminal)</description></item>
+/// </list>
+/// </remarks>
 public sealed class TaskStatus : ValueObject
 {
     public static TaskStatus Todo { get; } = new(nameof(Todo));
@@ -17,11 +30,13 @@ public sealed class TaskStatus : ValueObject
         _value = value;
     }
 
-    /// <summary>Canonical status name (e.g. Todo, InProgress, Done).</summary>
+    /// <summary>Canonical status name (Todo, InProgress, or Done).</summary>
     public string Value => _value;
 
+    /// <summary>All defined statuses in a fixed order.</summary>
     public static IReadOnlyList<TaskStatus> AllValues => Defined;
 
+    /// <summary>Parses a persisted or API status string; throws <see cref="DomainException"/> if unknown.</summary>
     public static TaskStatus From(string value)
     {
         if (string.IsNullOrWhiteSpace(value))
@@ -61,6 +76,9 @@ public sealed class TaskStatus : ValueObject
         return false;
     }
 
+    /// <summary>
+    /// Returns whether <paramref name="target"/> is a valid next state from this status.
+    /// </summary>
     public bool CanTransitionTo(TaskStatus target)
     {
         ArgumentNullException.ThrowIfNull(target);

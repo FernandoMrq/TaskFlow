@@ -5,6 +5,9 @@ using DomainTaskStatus = TaskManager.Domain.ValueObjects.TaskStatus;
 
 namespace TaskManager.Infrastructure.Persistence;
 
+/// <summary>
+/// <see cref="ITaskRepository"/> backed by parameterized SQL (explicit columns, soft-delete filter, allowlisted sort mapping).
+/// </summary>
 public sealed class SqlTaskRepository : ITaskRepository
 {
     private readonly IDbConnectionFactory _connectionFactory;
