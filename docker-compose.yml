@@ -1,0 +1,40 @@
+# TaskFlow — SQL healthcheck before API (TASK-08.1). Primary evaluation path: run from repo root: docker compose up
+services:
+  sql:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "TaskFlow@2026!"
+    ports:
+      - "1433:1433"
+    healthcheck:
+      test: /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "TaskFlow@2026!" -C -Q "SELECT 1"
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  api:
+    build:
+      context: ./TaskFlow
+      dockerfile: src/TaskManager.Api/Dockerfile
+    ports:
+      - "5278:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://+:8080
+      ConnectionStrings__SqlServer: "Server=sql,1433;Database=TaskFlow;User Id=sa;Password=TaskFlow@2026!;TrustServerCertificate=True;Encrypt=True;Connection Timeout=60"
+      Cors__Origins__0: "http://localhost:4200"
+      Cors__Origins__1: "http://127.0.0.1:4200"
+    depends_on:
+      sql:
+        condition: service_healthy
+
+  web:
+    build:
+      context: ./TaskFlow/src/TaskManager.Web
+      dockerfile: Dockerfile
+    ports:
+      - "4200:80"
+    depends_on:
+      - api

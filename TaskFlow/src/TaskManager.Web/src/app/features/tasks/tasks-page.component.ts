@@ -4,7 +4,6 @@ import { MatCardModule } from '@angular/material/card';
 import { MatDialog } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSelectModule } from '@angular/material/select';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { finalize } from 'rxjs';
@@ -24,7 +23,6 @@ import { TaskService } from './task.service';
     MatFormFieldModule,
     MatSelectModule,
     MatPaginatorModule,
-    MatProgressSpinnerModule,
     TaskCardComponent,
   ],
   templateUrl: './tasks-page.component.html',
@@ -43,6 +41,9 @@ export class TasksPageComponent implements OnInit {
   readonly pageIndex = signal(0);
   readonly pageSize = signal(20);
   readonly statusFilter = signal<string>('');
+
+  /** Placeholder count for loading skeleton cards. */
+  protected readonly skeletonSlots = [0, 1, 2, 3, 4, 5] as const;
 
   ngOnInit(): void {
     this.loadTasks();

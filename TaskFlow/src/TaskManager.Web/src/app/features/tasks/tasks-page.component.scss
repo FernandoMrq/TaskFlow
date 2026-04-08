@@ -29,22 +29,74 @@
 .grid {
   display: grid;
   gap: 1rem;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
   min-height: 120px;
 }
 
-.loading {
+.skeleton-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  min-height: 200px;
+  padding: 0.25rem 0;
+}
+
+.skeleton-card {
+  border-radius: 12px;
+  padding: 1rem 1rem 1.25rem;
+  background: color-mix(in srgb, var(--mat-sys-surface-variant) 12%, var(--mat-sys-surface));
+  border: 1px solid color-mix(in srgb, var(--mat-sys-outline-variant) 40%, transparent);
+  min-height: 112px;
+}
+
+.skeleton-line {
+  height: 12px;
+  border-radius: 6px;
+  margin-bottom: 0.65rem;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--mat-sys-surface-variant) 55%, var(--mat-sys-surface)) 0%,
+    color-mix(in srgb, var(--mat-sys-surface-variant) 25%, var(--mat-sys-surface)) 50%,
+    color-mix(in srgb, var(--mat-sys-surface-variant) 55%, var(--mat-sys-surface)) 100%
+  );
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.2s ease-in-out infinite;
+}
+
+.skeleton-line--title {
+  height: 16px;
+  width: 70%;
+  margin-bottom: 0.85rem;
+}
+
+.skeleton-line--short {
+  width: 45%;
+  margin-bottom: 0;
+}
+
+@keyframes skeleton-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.empty-state {
+  grid-column: 1 / -1;
   display: flex;
-  justify-content: center;
-  padding: 3rem 1rem;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  padding: 2.5rem 1rem;
+  text-align: center;
 }
 
 .empty {
-  grid-column: 1 / -1;
   margin: 0;
   color: var(--mat-sys-on-surface-variant);
-  text-align: center;
-  padding: 2rem 1rem;
+  max-width: 28rem;
 }
 
 mat-paginator {

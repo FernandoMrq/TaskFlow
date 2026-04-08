@@ -1,4 +1,5 @@
 export const environment = {
   production: true,
-  apiUrl: 'http://127.0.0.1:5278',
+  /** Browser calls API; Docker Compose maps API to localhost:5278. */
+  apiUrl: 'http://localhost:5278',
 };

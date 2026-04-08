@@ -20,8 +20,14 @@
   </mat-card>
 
   @if (loading()) {
-    <div class="loading" role="status" aria-live="polite">
-      <mat-spinner />
+    <div class="skeleton-grid" role="status" aria-live="polite" aria-busy="true">
+      @for (s of skeletonSlots; track s) {
+        <div class="skeleton-card">
+          <div class="skeleton-line skeleton-line--title"></div>
+          <div class="skeleton-line"></div>
+          <div class="skeleton-line skeleton-line--short"></div>
+        </div>
+      }
     </div>
   } @else {
     <div class="grid">
@@ -33,13 +39,17 @@
           (changeStatus)="onChangeStatus(t)"
         />
       } @empty {
-        <p class="empty">
+        <div class="empty-state">
           @if (statusFilter() === '') {
-            No tasks yet. Create one to get started.
+            <p class="empty">No tasks yet.</p>
+            <button mat-flat-button color="primary" type="button" (click)="openCreate()">
+              Create your first task
+            </button>
           } @else {
-            No tasks match this filter.
+            <p class="empty">No tasks match this filter.</p>
+            <button mat-stroked-button type="button" (click)="onStatusFilter('')">Clear filter</button>
           }
-        </p>
+        </div>
       }
     </div>
   }
