@@ -1,0 +1,25 @@
+<mat-card class="card" [class.card-done]="task().status === 'Done'" [class.card-overdue]="overdue()">
+  <mat-card-header>
+    <mat-card-title class="title-row">
+      <span class="title-text">{{ task().title }}</span>
+      <span class="status-badge" [attr.data-status]="task().status">{{ task().status }}</span>
+    </mat-card-title>
+    @if (task().dueDate) {
+      <mat-card-subtitle>
+        Due {{ task().dueDate | date: 'mediumDate' }}
+        @if (overdue()) {
+          <span class="overdue-label">Overdue</span>
+        }
+      </mat-card-subtitle>
+    }
+  </mat-card-header>
+  <mat-card-actions align="end">
+    @if (canMutate()) {
+      <button mat-button type="button" (click)="edit.emit()">Edit</button>
+      <button mat-button type="button" (click)="delete.emit()">Delete</button>
+    }
+    @if (canMutate() && canChangeStatus()) {
+      <button mat-button type="button" color="primary" (click)="changeStatus.emit()">Change status</button>
+    }
+  </mat-card-actions>
+</mat-card>

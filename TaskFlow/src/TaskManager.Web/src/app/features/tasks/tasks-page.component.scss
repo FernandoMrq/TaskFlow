@@ -1,0 +1,54 @@
+.page {
+  padding: 1.5rem 1rem 2rem;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.toolbar-card {
+  margin-bottom: 1rem;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+}
+
+.welcome {
+  flex: 1 1 200px;
+  color: var(--mat-sys-on-surface-variant);
+  font-size: 0.9rem;
+}
+
+.filter {
+  flex: 0 1 200px;
+  min-width: 160px;
+}
+
+.grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  min-height: 120px;
+}
+
+.loading {
+  display: flex;
+  justify-content: center;
+  padding: 3rem 1rem;
+}
+
+.empty {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--mat-sys-on-surface-variant);
+  text-align: center;
+  padding: 2rem 1rem;
+}
+
+mat-paginator {
+  margin-top: 1rem;
+  border-radius: 4px;
+  background-color: color-mix(in srgb, var(--mat-sys-surface-variant) 8%, var(--mat-sys-surface));
+}

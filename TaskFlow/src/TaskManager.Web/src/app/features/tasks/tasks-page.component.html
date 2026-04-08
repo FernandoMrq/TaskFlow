@@ -1,0 +1,55 @@
+<div class="page">
+  <mat-card class="toolbar-card">
+    <mat-card-content class="toolbar">
+      <span class="welcome">Signed in as {{ auth.currentUser()?.email }}</span>
+      <button mat-flat-button color="primary" type="button" (click)="openCreate()">New task</button>
+      <mat-form-field appearance="outline" class="filter" subscriptSizing="dynamic">
+        <mat-label>Status</mat-label>
+        <mat-select
+          [value]="statusFilter()"
+          (selectionChange)="onStatusFilter($event.value)"
+          aria-label="Filter by status"
+        >
+          <mat-option value="">All</mat-option>
+          <mat-option value="Todo">Todo</mat-option>
+          <mat-option value="InProgress">In progress</mat-option>
+          <mat-option value="Done">Done</mat-option>
+        </mat-select>
+      </mat-form-field>
+    </mat-card-content>
+  </mat-card>
+
+  @if (loading()) {
+    <div class="loading" role="status" aria-live="polite">
+      <mat-spinner />
+    </div>
+  } @else {
+    <div class="grid">
+      @for (t of tasks(); track t.id) {
+        <app-task-card
+          [task]="t"
+          (edit)="onEdit(t)"
+          (delete)="onDelete(t)"
+          (changeStatus)="onChangeStatus(t)"
+        />
+      } @empty {
+        <p class="empty">
+          @if (statusFilter() === '') {
+            No tasks yet. Create one to get started.
+          } @else {
+            No tasks match this filter.
+          }
+        </p>
+      }
+    </div>
+  }
+
+  <mat-paginator
+    [length]="totalCount()"
+    [pageIndex]="pageIndex()"
+    [pageSize]="pageSize()"
+    [pageSizeOptions]="[10, 20, 50]"
+    [showFirstLastButtons]="true"
+    (page)="onPage($event)"
+  />
+</div>

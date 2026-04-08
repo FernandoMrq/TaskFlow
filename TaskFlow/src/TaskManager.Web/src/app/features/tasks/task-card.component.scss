@@ -1,0 +1,60 @@
+.card {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.card-done {
+  opacity: 0.85;
+}
+
+.card-overdue:not(.card-done) {
+  border-inline-start: 4px solid var(--mat-sys-error);
+}
+
+.title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.title-text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.status-badge {
+  flex: 0 0 auto;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  text-transform: none;
+}
+
+.status-badge[data-status='Todo'] {
+  background-color: color-mix(in srgb, var(--mat-sys-primary) 18%, transparent);
+  color: var(--mat-sys-primary);
+}
+
+.status-badge[data-status='InProgress'] {
+  background-color: color-mix(in srgb, var(--mat-sys-tertiary) 22%, transparent);
+  color: var(--mat-sys-on-tertiary-container);
+}
+
+.status-badge[data-status='Done'] {
+  background-color: color-mix(in srgb, var(--mat-sys-on-surface) 12%, transparent);
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.overdue-label {
+  margin-inline-start: 0.5rem;
+  color: var(--mat-sys-error);
+  font-weight: 600;
+}
+
+mat-card-actions {
+  margin-top: auto;
+}

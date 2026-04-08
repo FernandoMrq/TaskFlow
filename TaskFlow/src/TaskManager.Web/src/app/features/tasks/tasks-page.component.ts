@@ -1,34 +1,158 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
+import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
+import { MatDialog } from '@angular/material/dialog';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatSelectModule } from '@angular/material/select';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { finalize } from 'rxjs';
 import { AuthService } from '../../core/auth/auth.service';
+import { ChangeStatusDialogComponent } from './change-status-dialog.component';
+import { ConfirmDeleteDialogComponent } from './confirm-delete-dialog.component';
+import type { TaskSummaryDto } from './models/task.models';
+import { TaskCardComponent } from './task-card.component';
+import { TaskFormDialogComponent } from './task-form-dialog.component';
+import { TaskService } from './task.service';
 
 @Component({
   selector: 'app-tasks-page',
-  imports: [MatCardModule],
-  template: `
-    <div class="page">
-      <mat-card>
-        <mat-card-header>
-          <mat-card-title>Tasks</mat-card-title>
-          <mat-card-subtitle>
-            Signed in as {{ auth.currentUser()?.email }} — full list comes in P-13.
-          </mat-card-subtitle>
-        </mat-card-header>
-        <mat-card-content>
-          <p>This placeholder confirms navigation after login.</p>
-        </mat-card-content>
-      </mat-card>
-    </div>
-  `,
-  styles: `
-    .page {
-      padding: 1.5rem 1rem;
-      max-width: 720px;
-      margin: 0 auto;
-    }
-  `,
+  imports: [
+    MatCardModule,
+    MatButtonModule,
+    MatFormFieldModule,
+    MatSelectModule,
+    MatPaginatorModule,
+    MatProgressSpinnerModule,
+    TaskCardComponent,
+  ],
+  templateUrl: './tasks-page.component.html',
+  styleUrl: './tasks-page.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class TasksPageComponent {
+export class TasksPageComponent implements OnInit {
   readonly auth = inject(AuthService);
+  private readonly tasksApi = inject(TaskService);
+  private readonly dialog = inject(MatDialog);
+  private readonly snackBar = inject(MatSnackBar);
+
+  readonly tasks = signal<TaskSummaryDto[]>([]);
+  readonly loading = signal(false);
+  readonly totalCount = signal(0);
+  readonly pageIndex = signal(0);
+  readonly pageSize = signal(20);
+  readonly statusFilter = signal<string>('');
+
+  ngOnInit(): void {
+    this.loadTasks();
+  }
+
+  protected onStatusFilter(value: string): void {
+    this.statusFilter.set(value);
+    this.pageIndex.set(0);
+    this.loadTasks();
+  }
+
+  protected onPage(ev: PageEvent): void {
+    this.pageIndex.set(ev.pageIndex);
+    this.pageSize.set(ev.pageSize);
+    this.loadTasks();
+  }
+
+  protected openCreate(): void {
+    this.dialog
+      .open(TaskFormDialogComponent, {
+        width: 'min(100vw - 32px, 440px)',
+        data: { mode: 'create' as const },
+      })
+      .afterClosed()
+      .subscribe((ok) => {
+        if (ok) {
+          this.loadTasks();
+        }
+      });
+  }
+
+  protected onEdit(summary: TaskSummaryDto): void {
+    this.tasksApi.getById(summary.id).subscribe({
+      next: (task) => {
+        this.dialog
+          .open(TaskFormDialogComponent, {
+            width: 'min(100vw - 32px, 440px)',
+            data: { mode: 'edit' as const, task },
+          })
+          .afterClosed()
+          .subscribe((ok) => {
+            if (ok) {
+              this.loadTasks();
+            }
+          });
+      },
+      error: () => {},
+    });
+  }
+
+  protected onDelete(summary: TaskSummaryDto): void {
+    this.dialog
+      .open(ConfirmDeleteDialogComponent, {
+        width: 'min(100vw - 32px, 400px)',
+        data: { title: summary.title },
+      })
+      .afterClosed()
+      .subscribe((confirmed) => {
+        if (!confirmed) {
+          return;
+        }
+        this.tasksApi.delete(summary.id).subscribe({
+          next: () => {
+            this.snackBar.open('Task deleted', 'Dismiss', { duration: 4000 });
+            this.loadTasks();
+          },
+          error: () => {},
+        });
+      });
+  }
+
+  protected onChangeStatus(summary: TaskSummaryDto): void {
+    this.dialog
+      .open(ChangeStatusDialogComponent, {
+        width: 'min(100vw - 32px, 400px)',
+        data: {
+          taskId: summary.id,
+          title: summary.title,
+          currentStatus: summary.status,
+        },
+      })
+      .afterClosed()
+      .subscribe((ok) => {
+        if (ok) {
+          this.loadTasks();
+        }
+      });
+  }
+
+  private loadTasks(): void {
+    this.loading.set(true);
+    const status = this.statusFilter();
+    this.tasksApi
+      .list({
+        page: this.pageIndex() + 1,
+        pageSize: this.pageSize(),
+        status: status || undefined,
+      })
+      .pipe(finalize(() => this.loading.set(false)))
+      .subscribe({
+        next: (r) => {
+          this.tasks.set(r.items);
+          this.totalCount.set(r.totalCount);
+          const lastIndex = r.totalCount === 0 ? 0 : Math.ceil(r.totalCount / r.pageSize) - 1;
+          if (r.items.length === 0 && r.totalCount > 0 && this.pageIndex() > lastIndex) {
+            this.pageIndex.set(lastIndex);
+            this.loadTasks();
+          }
+        },
+        error: () => {},
+      });
+  }
 }

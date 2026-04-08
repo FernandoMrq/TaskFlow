@@ -1,0 +1,24 @@
+<h2 mat-dialog-title>Change status</h2>
+<mat-dialog-content class="content">
+  <p class="task-title">{{ data.title }}</p>
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    <mat-form-field appearance="outline" class="full">
+      <mat-label>New status</mat-label>
+      <mat-select formControlName="newStatus">
+        @for (s of options; track s) {
+          <mat-option [value]="s">{{ s }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  </form>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button type="button" (click)="cancel()" [disabled]="submitting()">Cancel</button>
+  <button mat-flat-button color="primary" type="button" (click)="submit()" [disabled]="submitting()">
+    @if (submitting()) {
+      <mat-spinner diameter="20" />
+    } @else {
+      Update
+    }
+  </button>
+</mat-dialog-actions>

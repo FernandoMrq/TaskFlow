@@ -1,0 +1,14 @@
+.content {
+  min-width: min(100%, 320px);
+  padding-top: 0.5rem;
+}
+
+.full {
+  width: 100%;
+  display: block;
+}
+
+mat-dialog-actions button mat-progress-spinner {
+  display: inline-block;
+  vertical-align: middle;
+}
