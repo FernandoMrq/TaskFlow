@@ -12,9 +12,28 @@
       <mat-label>Description</mat-label>
       <textarea matInput formControlName="description" rows="3"></textarea>
     </mat-form-field>
-    <mat-form-field appearance="outline" class="full" subscriptSizing="dynamic">
+    <mat-form-field appearance="outline" class="full due-date-field" subscriptSizing="dynamic">
       <mat-label>Due date</mat-label>
-      <input matInput type="date" formControlName="dueDate" />
+      <input
+        matInput
+        formControlName="dueDate"
+        [matDatepicker]="duePicker"
+        autocomplete="off"
+      />
+      <mat-datepicker-toggle matIconSuffix [for]="duePicker" />
+      @if (form.controls.dueDate.value) {
+        <button
+          type="button"
+          mat-icon-button
+          matSuffix
+          (click)="clearDueDate(); $event.stopPropagation()"
+          aria-label="Clear due date"
+        >
+          <mat-icon>close</mat-icon>
+        </button>
+      }
+      <mat-datepicker #duePicker [touchUi]="datepickerTouchUi()" />
+      <mat-hint>Optional</mat-hint>
     </mat-form-field>
   </form>
 </mat-dialog-content>
