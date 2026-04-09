@@ -1,17 +1,65 @@
 # TaskFlow (Ballastlane challenge)
 
-Task management API and Angular SPA: JWT auth, CRUD tasks with domain-driven status rules, Orleans grains and SQL persistence, demo data via SQL migration (`008_DemoSeed_Data.sql`).
+Task management API and Angular SPA: JWT auth, CRUD tasks with domain-driven status rules, Orleans grains and SQL persistence, demo data via SQL migration (`008_DemoSeed_Data.sql`). The API returns **RFC 7807 Problem Details** for errors; persistence uses **parameterized ADO.NET** (`Microsoft.Data.SqlClient`) without EF or Dapper—see **[`BACKEND_SPEC.md`](./BACKEND_SPEC.md)** and **[`FRONTEND_SPEC.md`](./FRONTEND_SPEC.md)** for behavioral detail.
 
 ## GenAI documentation
 
 **[GENAI.md](./GENAI.md)** — Long-form notes on how generative AI was used in this delivery (prompts, validation, and what was accepted or rejected). Part 2 below lists only verified, narrow uses for evaluators.
 
-## Angular structure notes
+## Angular app (`TaskFlow/src/TaskManager.Web`)
 
-Canonical Angular layout notes for this workstream slice are in **[`TaskFlow/src/TaskManager.Web/README.md`](./TaskFlow/src/TaskManager.Web/README.md#angular-project-structure)**, including:
-- current folder-to-role mapping in this repository,
-- recommended `pages/components/shared/auth` organization for larger apps,
-- evaluator talking points and the scope boundary between optional `P-10` and prioritized `P-11`.
+Single-page client (Angular CLI 21+). Product rules and API alignment: **[`FRONTEND_SPEC.md`](./FRONTEND_SPEC.md)**. Local dev from this folder: `npm ci`, `npm start` (or `ng serve`); tests: `ng test` (Vitest); production build: `ng build`.
+
+### Project structure
+
+Paths below are under `TaskFlow/src/TaskManager.Web/`.
+
+- `src/app/app.ts`, `app.html`, `app.scss`, `app.config.ts`, `app.routes.ts` — application shell, root wiring, routes.
+- `src/app/auth` — identity and session (`auth.service.ts`, `auth.guard.ts`, storage keys).
+- `src/app/shared/http` — JWT and error interceptors.
+- `src/app/shared/models` — shared DTOs (e.g. auth request/response types).
+- `src/app/pages/login`, `pages/register`, `pages/tasks` — lazy-loaded route containers.
+- `src/app/features/tasks` — task domain (`task.service.ts`, `task-status.ts`, `models/`, UI under `components/`).
+- `src/environments` — API base URL per environment.
+
+This layout is intentionally compact for the challenge scope.
+
+#### Move map (P-10)
+
+Mechanical refactor (slice **P-10**, 2026-04-08) aligned the tree with **pages / components / shared / auth** layering:
+
+| From | To |
+|------|-----|
+| `src/app/core/auth/*` | `src/app/auth/*` |
+| `src/app/core/http/*` | `src/app/shared/http/*` |
+| `src/app/core/models/auth.models.ts` | `src/app/shared/models/auth.models.ts` |
+
+Task-scoped UI (card, dialogs, status badge) lives under `src/app/features/tasks/components/`. **Routing URLs** unchanged (`/`, `/login`, `/register`, `/tasks`); lazy `loadComponent` paths still under `pages/`.
+
+### Recommended layout for larger codebases
+
+- `pages/` — route-level containers.
+- `components/` — reusable presentational pieces.
+- `shared/` — utilities, pipes, generic models.
+- `auth/` — identity isolated from feature logic.
+- `features/<feature-name>/` — bounded feature code.
+
+### Evaluator talking points (frontend)
+
+- Minimal, feature-first structure; `auth/` and `shared/http` keep pages thin.
+- Lazy-loaded routes; tasks are the main bounded feature.
+- Larger apps benefit from clearer `pages` / `components` / `shared` / `auth` boundaries and tests colocated with those boundaries.
+- Mechanical-only moves → **P-10**; reference-driven structure/visual alignment → **P-11**.
+- **P-11 visual reference:** `.tasks/Front References/TaskFlow-Design-Spec.md` and `taskflow-ballastlane-mockup.html`. The mockup includes a marketing-style hero; this app keeps the task dashboard only (no hero) — intentional.
+
+### Technical choices (frontend)
+
+- **Standalone components** — No NgModule app shell; lazy `loadComponent` in `app.routes.ts`.
+- **`inject()`** — DI in components and services without constructor boilerplate (`AuthService`, `TaskService`, pages).
+- **Signals** — Session and loading state (`signal` / `computed`, e.g. `auth.service.ts`, login/register `submitting`).
+- **Functional HTTP interceptors** — `provideHttpClient(withInterceptors([jwtInterceptor, errorInterceptor]))` in `app.config.ts`: JWT on protected calls, Problem Details–aware errors, 401 session handling.
+- **Timezone header** — `task.service.ts` sends **`X-Timezone-Offset-Minutes`** on task create/update (`Date.getTimezoneOffset()`), aligned with `TasksController` calendar rules.
+- **Angular Material + Vitest** — Material (e.g. snackbar) via `importProvidersFrom`; unit tests via **Vitest**.
 
 ---
 
@@ -81,6 +129,37 @@ dotnet test
 ```
 
 All test projects should pass with **zero build warnings** (`dotnet build`).
+
+## Technology highlights
+
+Short map of **where** notable choices appear, **why** they are there, and **what** they are meant to demonstrate. Full behavioral and layering rules live in **[`BACKEND_SPEC.md`](./BACKEND_SPEC.md)**.
+
+| Highlight | Where | Why / what it demonstrates |
+| --------- | ----- | -------------------------- |
+| **Orleans 10** | Co-hosted silo in `TaskManager.Api`; grains and Orleans wiring in `TaskManager.Infrastructure` (e.g. task grain sync). | **Actor-style** per-task state and activation alongside HTTP; **Orleans 10** keeps grain messaging and serialization predictable, including types such as **`CancellationToken`** (see BACKEND_SPEC §3.8). |
+| **Orleans events / streams** | After a successful SQL commit, domain events are dispatched to an **SQL event log** and **Orleans streams**; grains are updated in the **dual-write** order described in BACKEND_SPEC (SQL first, then events and grain projection). | Shows **event-driven** task lifecycle handling and **projection** into grains—not only CRUD and not only “grain as database row”—plus familiarity with stream providers (in-memory in dev; durable providers in real deployments). |
+| **Argon2id** | Password hashing in `TaskManager.Infrastructure` on register/login. | **Memory-hard** hashing with strong modern defaults; deliberate choice over legacy algorithms (BACKEND_SPEC §3.1). |
+| **Clean architecture layers** | `TaskManager.Domain`, `TaskManager.Application`, `TaskManager.Infrastructure`, `TaskManager.Api` | Domain has **no** EF, Dapper, Orleans, or ASP.NET references; Application holds use-case handlers; Infrastructure implements SQL, Orleans, hashing, JWT. See BACKEND_SPEC section 3.7. |
+| **Parameterized SQL (no ORM)** | `TaskManager.Infrastructure` — e.g. `SqlTaskRepository`, `SqlUserRepository` | **Microsoft.Data.SqlClient** with bound parameters only; demonstrates explicit SQL control and injection-safe access (BACKEND_SPEC section 3.7). |
+| **RFC 7807 Problem Details + traceId** | `TaskManager.Api` — `Extensions/ProblemDetailsHttp.cs`, `ResultExtensions.cs`, `Middleware/ExceptionMiddleware.cs`, JWT `OnChallenge` in `Program.cs` | Stable error shape (`application/problem+json`), **`traceId`** from `Activity.Current` or `HttpContext.TraceIdentifier`; integration tests assert `traceId` on failures (`TaskManager.Api.Tests`). |
+| **JWT `sub` claim** | `TaskManager.Api/Program.cs` — `JwtBearerOptions.MapInboundClaims = false` | Keeps **`sub`** on the principal for owner lookups instead of default claim remapping (BACKEND_SPEC section 3.1). |
+| **CORS policy** | `TaskManager.Api/Program.cs`; Compose `Cors__Origins__*` in `docker-compose.yml` | Named **Frontend** policy, explicit `WithOrigins`, no wildcard + credentials anti-pattern. |
+| **Due date / timezone header** | API task endpoints + `TaskManager.Web` `task.service.ts` (`X-Timezone-Offset-Minutes`) | Aligns server “today” with the browser calendar for past-due validation ([BACKEND_SPEC.md](./BACKEND_SPEC.md) section 3.4; [FRONTEND_SPEC.md](./FRONTEND_SPEC.md) section 3.5). |
+| **Domain status machine & soft delete** | `TaskManager.Domain` — `ValueObjects/TaskStatus.cs`, `Aggregates/Tasks/Task.cs` | Enforced transitions (Todo → InProgress → Done / reopen rules); **soft delete** in SQL with list queries excluding deleted rows (BACKEND_SPEC sections 3.5–3.6). |
+| **Result / AppError pipeline** | `TaskManager.Application` (`Result`, `AppError`, `ErrorType`) → API `ResultExtensions` | Use cases return **discriminated outcomes** mapped to HTTP status + Problem Details without exceptions for expected failures. |
+| **Embedded SQL migrations** | `TaskManager.Infrastructure` — `Persistence/SqlServerDatabaseMigrator.cs`, `Persistence/Scripts/*.sql` | Versioned embedded scripts applied at API startup (skipped under **Testing** so `WebApplicationFactory` tests control state); includes app schema and Orleans ADO.NET setup ([BACKEND_SPEC.md](./BACKEND_SPEC.md)). |
+| **Test layout** | `TaskManager.Domain.Tests`, `TaskManager.Application.Tests`, `TaskManager.Infrastructure.Tests`, `TaskManager.Api.Tests` | **Pyramid**: fast domain/application/unit tests plus **HTTP integration** tests via `TaskFlowWebApplicationFactory` and Orleans **Testing** profile (localhost clustering, memory streams). |
+| **Nullable reference types** | All `TaskFlow` project `.csproj` files (`<Nullable>enable</Nullable>`) | End-to-end C# null-safety across layers. |
+| **Compose + SQL health gate** | Root `docker-compose.yml` | **SQL Server healthcheck** (`sqlcmd`); API **`depends_on` `condition: service_healthy`** so the API starts after the database is ready. |
+
+### API & backend implementation notes
+
+Compact **backend-only** talking points (frontend structure and patterns are in **Angular app** above):
+
+- **Controllers vs minimal APIs:** Classic MVC controllers in `TaskManager.Api/Controllers/` (project convention in [BACKEND_SPEC.md](./BACKEND_SPEC.md) section 3.7).
+- **No mediator package:** Handlers are explicit DI-registered types in `TaskManager.Application` (no MediatR-style library).
+- **Orleans profiles:** **Development** uses localhost clustering to avoid stale SQL membership on restarts; **non-dev** uses ADO.NET clustering and grain storage; **Testing** uses in-memory Orleans per `Program.cs` for `TaskManager.Api.Tests`.
+- **Dual-write reminder:** SQL `tasks` row is the list source of truth; after commit, domain events (SQL log + memory streams in dev) and grain sync run in the order documented in [BACKEND_SPEC.md](./BACKEND_SPEC.md).
 
 ## Architecture
 
@@ -165,14 +244,15 @@ Use this after `docker compose up` or local API + web:
 
 ## Part 2 — AI integration and GenAI workflow
 
-This section documents **only** verified uses of generative AI in this workstream. It does **not** imply RAG, embeddings, or autonomous tooling. Evaluators can cross-check scope here; narrative detail and critique live in **[GENAI.md](./GENAI.md)** (expanded further in slice P-08).
+This section documents **only** verified uses I made of generative AI in this workstream. It does **not** imply RAG, embeddings, or autonomous tooling. Evaluators can cross-check scope here; narrative detail and critique live in **[GENAI.md](./GENAI.md)** (expanded further in slice P-08).
 
-1. **Separate task SDD:** AI was used to help generate a distinct task-level SDD (workstream material under `.tasks/`), not to replace human review of requirements.
-2. **Commit messages and naming:** AI assisted with wording for commit messages and branch or slice naming where useful.
-3. **Code review for patterns:** AI was used to recheck adherence to chosen project patterns (layers, auth, Orleans usage) before merge-style checkpoints.
-4. **Repeated-code problem:** Where similar handlers or wiring duplicated structure, AI helped propose consistent patterns (always verified with tests and review).
-5. **Date validation (past vs “today”):** AI helped reason through calendar and timezone-offset rules for due dates versus the evaluation “today,” aligned with domain rules and headers.
-6. **Demo seed data:** AI helped shape bulk seed SQL and related data from **author-defined** demo users (fixed ids and `[Demo]` task titles in `008_DemoSeed_Data.sql`), not arbitrary production-like personas.
+1. **Chat planning and pair checks:** I brought concrete goals into the assistant to **debate** them; together we shaped a **story in the chat** of what should be done. After I coded, I **validated alignment** with the assistant (does this match what we agreed?) and used that loop for quick **verifications** and **time-efficient** iteration—pair-style, not autonomous delivery. Requirements and final judgment stayed with me.
+2. **Commit messages and naming:** I used AI for wording on commit messages and branch or slice naming where useful.
+3. **Code review for patterns:** I used AI to recheck adherence to chosen project patterns (layers, auth, Orleans usage) before merge-style checkpoints.
+4. **Repeated-code problem:** Where similar handlers or wiring duplicated structure, I used AI to propose consistent patterns; I still verified with tests and review.
+5. **Date validation (past vs “today”):** I used AI to reason through calendar and timezone-offset rules for due dates versus the evaluation “today,” aligned with domain rules and headers.
+6. **Demo seed data:** I defined the demo users (fixed ids and `[Demo]` task titles in `008_DemoSeed_Data.sql`); AI helped me shape bulk seed SQL and related data—not arbitrary production-like personas.
+7. **Markdown docs:** I used AI to polish my `.md` files (structure, readability, presentation) and to tighten **adherence** to specs and repo facts—always with me checking that nothing was overstated or misaligned with the codebase.
 
 Further reflection, sample prompts, and validation notes: **[GENAI.md](./GENAI.md)**.
 
@@ -188,5 +268,6 @@ Further reflection, sample prompts, and validation notes: **[GENAI.md](./GENAI.m
 
 ## Repository layout
 
-- `TaskFlow/` — .NET solution, Angular app, API Dockerfile.
+- `README.md` (this file) — single entry-point documentation for the repo (API, SPA, runbooks, highlights).
+- `TaskFlow/` — .NET solution, Angular app under `src/TaskManager.Web/` (no separate SPA `README.md`).
 - `docker-compose.yml` — **root** compose file (SQL + API + Web).
