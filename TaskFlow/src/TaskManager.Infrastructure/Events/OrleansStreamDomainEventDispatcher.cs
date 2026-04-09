@@ -9,9 +9,9 @@ namespace TaskManager.Infrastructure.Events;
 /// Publishes domain events to Orleans streams (per-user stream id) so grains and other subscribers can react asynchronously.
 /// </summary>
 /// <remarks>
-/// Registered with <see cref="CompositeDomainEventDispatcher"/> alongside SQL persistence: event log plus stream fan-out.
+/// Registered with <see cref="CompositeDomainEventDispatcher"/> alongside <see cref="IEventLogRepository"/> (SQL append before stream publish).
 /// </remarks>
-public sealed class OrleansStreamDomainEventDispatcher
+public sealed class OrleansStreamDomainEventDispatcher : ITaskEventStreamPublisher
 {
     public const string StreamProviderName = "TaskEventStream";
 

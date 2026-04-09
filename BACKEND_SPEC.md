@@ -2,6 +2,8 @@
 
 This document describes the backend product behavior, rules, and quality expectations for the TaskFlow task-management API and its supporting infrastructure, as implemented in the repository. It is written for product, QA, and backend engineers.
 
+**Runbooks:** Docker Compose, service URLs, demo credentials, and local dev commands are in the repository root [`README.md`](./README.md).
+
 ---
 
 ## 1. Product overview
@@ -127,8 +129,6 @@ Invalid transitions produce a domain rule violation with a clear message (e.g. c
 | **Microsoft Orleans** | Adopted in part to demonstrate solid familiarity with the framework and **distributed actor-style domain modeling** in .NET—not only CRUD over HTTP. **Domain changes dispatch through Orleans** as well as the relational path: after SQL commit, **grain projection** and **domain-event publication** use Orleans streams (and related grain patterns) in line with the dual-write ordering in §3.7—showing **event-driven projection** and subscriber-style concerns, not only grains as passive state bags. |
 | **Orleans 10** | Pinned to this major line to avoid serialization and messaging pitfalls involving **`CancellationToken`** and related types that affected older Orleans versions; the version choice keeps grain calls and serializer behavior predictable for this codebase. |
 
-Further Orleans hosting and dual-write rules appear in the **Orleans** row under §3.7.
-
 ### 3.9 Public endpoints
 
 | Endpoint | Behavior |
@@ -201,6 +201,7 @@ Paged list wrapper includes: items, totalCount, page, pageSize, hasNextPage, has
 ## 6. Demo and seed data (behavioral)
 
 - Database migrations apply idempotent demo users and tasks in non-test environments so reviewers can log in immediately after bringing the stack up.
+- **Concrete logins and ids:** see the root [`README.md`](./README.md) (Demo credentials / Ids and seeded data).
 - Two demo accounts share the same documented demo password; each receives a multi-status task set (Todo, In progress, Done) for list and filter demos.
 - Seeded tasks that carry a non-null due date are chosen so initial evaluation runs do not violate the **due date not in the past** rule for create/update; overdue behavior appears naturally once wall-clock time passes a future due date.
 

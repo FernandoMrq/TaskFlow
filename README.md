@@ -159,7 +159,7 @@ Compact **backend-only** talking points (frontend structure and patterns are in 
 - **Controllers vs minimal APIs:** Classic MVC controllers in `TaskManager.Api/Controllers/` (project convention in [BACKEND_SPEC.md](./BACKEND_SPEC.md) section 3.7).
 - **No mediator package:** Handlers are explicit DI-registered types in `TaskManager.Application` (no MediatR-style library).
 - **Orleans profiles:** **Development** uses localhost clustering to avoid stale SQL membership on restarts; **non-dev** uses ADO.NET clustering and grain storage; **Testing** uses in-memory Orleans per `Program.cs` for `TaskManager.Api.Tests`.
-- **Dual-write reminder:** SQL `tasks` row is the list source of truth; after commit, domain events (SQL log + memory streams in dev) and grain sync run in the order documented in [BACKEND_SPEC.md](./BACKEND_SPEC.md).
+- **Dual-write reminder:** SQL `tasks` row is the list source of truth; after commit, domain events (SQL log + memory streams in dev) and grain sync run in the order documented in [BACKEND_SPEC.md](./BACKEND_SPEC.md) §3.7 (**Dual-write** row).
 
 ## Architecture
 
@@ -204,9 +204,9 @@ flowchart TB
 - **Orleans in-process with API:** Simplifies local and Docker deployment; clustering uses SQL membership scripts. Trade-off: silo lifecycle tied to the API process unless scaled out explicitly.
 - **Explicit CORS origins:** Configured per environment (Compose sets `localhost` / `127.0.0.1` for the SPA). Wildcard + credentials patterns were avoided.
 
-## Public HTTP API (SDD §2.4)
+## Public HTTP API (summary)
 
-Base URL: `http(s)://<host>:<port>` (Compose maps API to **5278** on the host).
+Base URL: `http(s)://<host>:<port>` (Compose maps API to **5278** on the host). Request/response and status semantics: **[`BACKEND_SPEC.md`](./BACKEND_SPEC.md)** §4.
 
 **Unauthenticated**
 
@@ -232,9 +232,9 @@ Task mutations may send header `X-Timezone-Offset-Minutes` (JavaScript `Date.get
 
 In Development, `GET /` redirects to Swagger.
 
-## Definition of Done (SDD §6) — smoke checklist
+## Definition of Done — smoke checklist
 
-Use this after `docker compose up` or local API + web:
+Use this after `docker compose up` or local API + web. Layer-specific DoD: **[`BACKEND_SPEC.md`](./BACKEND_SPEC.md)** §8, **[`FRONTEND_SPEC.md`](./FRONTEND_SPEC.md)** §10.
 
 - Register a new user; log in; session persists across refresh (JWT in storage).
 - Create, list (with filter/pagination), edit, change status, and delete tasks; errors show sanely.

@@ -1,3 +1,5 @@
+using System.Data;
+using Microsoft.Data.SqlClient;
 using TaskManager.Domain;
 
 namespace TaskManager.Infrastructure.Persistence;
@@ -22,7 +24,11 @@ public sealed class SqlEventLogRepository : IEventLogRepository
             INSERT INTO task_event_log (task_id, user_id, event_type, payload, occurred_at)
             VALUES (@task_id, @user_id, @event_type, @payload, @occurred_at);
             """;
-        command.Parameters.AddWithValue("@task_id", entry.TaskId);
+        var taskIdParam = new SqlParameter("@task_id", SqlDbType.UniqueIdentifier)
+        {
+            Value = entry.TaskId ?? (object)DBNull.Value
+        };
+        command.Parameters.Add(taskIdParam);
         command.Parameters.AddWithValue("@user_id", entry.UserId);
         command.Parameters.AddWithValue("@event_type", entry.EventType);
         command.Parameters.AddWithValue("@payload", entry.PayloadJson);

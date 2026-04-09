@@ -1,8 +1,8 @@
 -- ============================================================================
 -- 003_CreateEventLogTable.sql
 -- ----------------------------------------------------------------------------
--- Append-only log of domain events for tasks (audit and troubleshooting).
--- Populated from the application dispatch path alongside Orleans stream fan-out;
+-- Append-only log of domain events (task lifecycle and user registration). task_id is NULL when the event is not task-scoped.
+-- Populated from CompositeDomainEventDispatcher (SQL append) alongside Orleans stream fan-out;
 -- complements in-memory/stream processing and supports SQL-side inspection.
 --
 -- Not a replacement for grain state or the tasks table — see dual-write notes
@@ -12,7 +12,7 @@ IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'task_event_log')
 BEGIN
     CREATE TABLE task_event_log (
         id              UNIQUEIDENTIFIER NOT NULL PRIMARY KEY DEFAULT NEWID(),
-        task_id         UNIQUEIDENTIFIER NOT NULL,
+        task_id         UNIQUEIDENTIFIER NULL,
         user_id         UNIQUEIDENTIFIER NOT NULL,
         event_type      NVARCHAR(100)    NOT NULL,
         payload         NVARCHAR(MAX)    NOT NULL,

@@ -20,6 +20,7 @@ public static class DependencyInjection
         services.AddSingleton<IJwtProvider, JwtProvider>();
         services.AddSingleton<IEventLogRepository, SqlEventLogRepository>();
         services.AddSingleton<OrleansStreamDomainEventDispatcher>();
+        services.AddSingleton<ITaskEventStreamPublisher>(sp => sp.GetRequiredService<OrleansStreamDomainEventDispatcher>());
         services.AddScoped<SqlDomainEventDispatcher>();
         services.AddScoped<CompositeDomainEventDispatcher>();
         services.AddScoped<IDomainEventDispatcher, CompositeDomainEventDispatcher>();

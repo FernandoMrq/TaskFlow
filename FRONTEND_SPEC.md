@@ -2,6 +2,8 @@
 
 This document describes the Angular SPA behavior, UX rules, state, and how the UI aligns with the TaskFlow HTTP API. It is written for product, UX, and frontend engineers.
 
+**Runbooks:** Docker Compose, service URLs, demo credentials, and local dev commands are in the repository root [`README.md`](./README.md).
+
 ---
 
 ## 1. Product overview
@@ -175,7 +177,7 @@ Detailed **backend product rules, security choices, and architecture** are docum
 
 ## 9. Demo usage (behavioral)
 
-- Reviewers can sign in with seeded demo accounts (email/password pairs distributed with the environment) to see multi-status tasks immediately.
+- Reviewers can sign in with seeded demo accounts; **email, password, and fixed user ids** are listed in the root [`README.md`](./README.md) (Demo credentials / Ids and seeded data).
 - Because seeded due dates are future-relative at seed design time, overdue styling may not appear until real dates pass; that is expected.
 
 ---

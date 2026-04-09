@@ -12,7 +12,7 @@
 // Persistence strategy (dual-write):
 //   - Orleans grain state → OrleansStorage table (fast activation, single-writer per task)
 //   - Application data    → users + tasks tables (queryability + FK integrity)
-//   - Domain events       → task_event_log + Orleans streams (MemoryStreams in dev)
+//   - Domain events       → task_event_log (SQL append in dispatcher) + Orleans streams (MemoryStreams in dev)
 //
 // In production, stream transport would typically move to durable providers (e.g. Azure).
 // ============================================================================
