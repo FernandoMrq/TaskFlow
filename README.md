@@ -1,4 +1,4 @@
-# TaskFlow (Ballastlane challenge)
+# TaskFlow
 
 Task management API and Angular SPA: JWT auth, CRUD tasks with domain-driven status rules, Orleans grains and SQL persistence, demo data via SQL migration (`008_DemoSeed_Data.sql`). The API returns **RFC 7807 Problem Details** for errors; persistence uses **parameterized ADO.NET** (`Microsoft.Data.SqlClient`) without EF or Dapper—see **[`BACKEND_SPEC.md`](./BACKEND_SPEC.md)** and **[`FRONTEND_SPEC.md`](./FRONTEND_SPEC.md)** for behavioral detail.
 
@@ -50,7 +50,7 @@ Task-scoped UI (card, dialogs, status badge) lives under `src/app/features/tasks
 - Lazy-loaded routes; tasks are the main bounded feature.
 - Larger apps benefit from clearer `pages` / `components` / `shared` / `auth` boundaries and tests colocated with those boundaries.
 - Mechanical-only moves → **P-10**; reference-driven structure/visual alignment → **P-11**.
-- **P-11 visual reference:** `.tasks/Front References/TaskFlow-Design-Spec.md` and `taskflow-ballastlane-mockup.html`. The mockup includes a marketing-style hero; this app keeps the task dashboard only (no hero) — intentional.
+- **P-11 visual reference:** `.tasks/Front References/TaskFlow-Design-Spec.md` and `taskflow-mockup.html`. The mockup includes a marketing-style hero; this app keeps the task dashboard only (no hero) — intentional.
 
 ### Technical choices (frontend)
 
