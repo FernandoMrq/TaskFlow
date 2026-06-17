@@ -24,17 +24,7 @@ Paths below are under `TaskFlow/src/TaskManager.Web/`.
 
 This layout is intentionally compact for the challenge scope.
 
-#### Move map (P-10)
-
-Mechanical refactor (slice **P-10**, 2026-04-08) aligned the tree with **pages / components / shared / auth** layering:
-
-| From | To |
-|------|-----|
-| `src/app/core/auth/*` | `src/app/auth/*` |
-| `src/app/core/http/*` | `src/app/shared/http/*` |
-| `src/app/core/models/auth.models.ts` | `src/app/shared/models/auth.models.ts` |
-
-Task-scoped UI (card, dialogs, status badge) lives under `src/app/features/tasks/components/`. **Routing URLs** unchanged (`/`, `/login`, `/register`, `/tasks`); lazy `loadComponent` paths still under `pages/`.
+The SPA groups code under **`pages/`** (route shells), **`features/<name>/`** (bounded features such as tasks), **`shared/`** (HTTP interceptors, cross-cutting models), and **`auth/`** (session and guards). Task UI (cards, dialogs, status badge) lives under `src/app/features/tasks/components/`. Routes stay at `/`, `/login`, `/register`, and `/tasks` with lazy `loadComponent` under `pages/`.
 
 ### Recommended layout for larger codebases
 
@@ -49,8 +39,7 @@ Task-scoped UI (card, dialogs, status badge) lives under `src/app/features/tasks
 - Minimal, feature-first structure; `auth/` and `shared/http` keep pages thin.
 - Lazy-loaded routes; tasks are the main bounded feature.
 - Larger apps benefit from clearer `pages` / `components` / `shared` / `auth` boundaries and tests colocated with those boundaries.
-- Mechanical-only moves → **P-10**; reference-driven structure/visual alignment → **P-11**.
-- **P-11 visual reference:** `.tasks/Front References/TaskFlow-Design-Spec.md` and `taskflow-mockup.html`. The mockup includes a marketing-style hero; this app keeps the task dashboard only (no hero) — intentional.
+- Styling uses Angular Material 3 system theming plus CSS variables documented in **[`FRONTEND_SPEC.md`](./FRONTEND_SPEC.md)**; the deployed app is the task dashboard only (no marketing landing).
 
 ### Technical choices (frontend)
 
@@ -83,7 +72,7 @@ The stack runs **SQL Server** with a **healthcheck**, then the **API** (`depends
 
 ### Demo credentials (SQL migration `008_DemoSeed_Data.sql`)
 
-Users are inserted idempotently when the API runs `SqlServerDatabaseMigrator` (same pipeline as tests). Argon2id hashes in the migration match [`.tasks/users.json`](./.tasks/users.json) (companion reference).
+Users are inserted idempotently when the API runs `SqlServerDatabaseMigrator` (same pipeline as tests). Argon2id hashes for `Demo#2026!` are defined inline in `008_DemoSeed_Data.sql` (source of truth for demo logins).
 
 **Login (SPA or Swagger “Authorize”)**
 
@@ -129,6 +118,9 @@ dotnet test
 ```
 
 All test projects should pass with **zero build warnings** (`dotnet build`).
+
+`TaskManager.Infrastructure.Tests` includes an optional **SQL smoke test** (`SqlRepositoriesSmokeTests`) that starts SQL Server via Testcontainers and **requires Docker**. If that single test fails with a cancellation or Docker error on a machine without Docker, run the rest with  
+`dotnet test --filter "FullyQualifiedName!~SqlRepositoriesSmokeTests"`.
 
 ## Technology highlights
 
@@ -244,7 +236,7 @@ Use this after `docker compose up` or local API + web. Layer-specific DoD: **[`B
 
 ## Part 2 — AI integration and GenAI workflow
 
-This section documents **only** verified uses I made of generative AI in this workstream. It does **not** imply RAG, embeddings, or autonomous tooling. Evaluators can cross-check scope here; narrative detail and critique live in **[GENAI.md](./GENAI.md)** (expanded further in slice P-08).
+This section documents **only** verified uses I made of generative AI in this workstream. It does **not** imply RAG, embeddings, or autonomous tooling. Evaluators can cross-check scope here; narrative detail and critique live in **[GENAI.md](./GENAI.md)**.
 
 1. **Chat planning and pair checks:** I brought concrete goals into the assistant to **debate** them; together we shaped a **story in the chat** of what should be done. After I coded, I **validated alignment** with the assistant (does this match what we agreed?) and used that loop for quick **verifications** and **time-efficient** iteration—pair-style, not autonomous delivery. Requirements and final judgment stayed with me.
 2. **Commit messages and naming:** I used AI for wording on commit messages and branch or slice naming where useful.

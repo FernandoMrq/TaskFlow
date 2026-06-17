@@ -1,6 +1,9 @@
 # ── .NET build artifacts ──────────────────────────────────────────────────────
 [Bb]in/
 [Oo]bj/
+# Explicit TaskFlow paths (same rules as above; avoids accidental commits from nested layouts)
+TaskFlow/**/bin/
+TaskFlow/**/obj/
 *.user
 *.suo
 *.userosscache

@@ -12,8 +12,7 @@ using TaskManager.Api.Tests.Fixtures;
 namespace TaskManager.Api.Tests;
 
 /// <summary>
-/// EPIC-05 / US-01–US-02: auth + tasks HTTP scenarios.
-/// TASK-05.2: register/login; TASK-05.3: tasks + Problem Details (400/401/404/409/422).
+/// HTTP integration tests for auth registration/login and task endpoints (Problem Details on errors).
 /// </summary>
 public sealed class AuthAndTasksApiTests(TaskFlowWebApplicationFactory factory) : IntegrationTestBase(factory)
 {
@@ -86,6 +85,23 @@ public sealed class AuthAndTasksApiTests(TaskFlowWebApplicationFactory factory) 
         await AssertProblemAsync(createResponse, HttpStatusCode.UnprocessableEntity);
         var body = await createResponse.Content.ReadAsStringAsync();
         body.Should().Contain("detail");
+    }
+
+    [Fact]
+    public async Task Create_task_with_title_over_domain_max_returns_422_problem_details()
+    {
+        var email = $"{Guid.NewGuid():N}@test.local";
+        var client = await CreateAuthenticatedClientAsync(email);
+        var longTitle = new string('a', 201);
+
+        var createResponse = await client.PostAsJsonAsync(
+            new Uri("/api/tasks", UriKind.Relative),
+            new CreateTaskRequest
+            {
+                Title = longTitle,
+            });
+
+        await AssertProblemAsync(createResponse, HttpStatusCode.UnprocessableEntity);
     }
 
     [Fact]

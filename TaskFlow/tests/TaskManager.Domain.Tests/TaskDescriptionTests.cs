@@ -18,4 +18,19 @@ public sealed class TaskDescriptionTests
         var desc = TaskDescription.Create(null);
         desc.Value.Should().BeNull();
     }
+
+    [Fact]
+    public void Create_exactly_2000_chars_succeeds()
+    {
+        var value = new string('z', 2000);
+        var desc = TaskDescription.Create(value);
+        desc.Value.Should().Be(value);
+    }
+
+    [Fact]
+    public void Create_trims_whitespace_only_to_empty_string()
+    {
+        var desc = TaskDescription.Create("   ");
+        desc.Value.Should().BeEmpty();
+    }
 }

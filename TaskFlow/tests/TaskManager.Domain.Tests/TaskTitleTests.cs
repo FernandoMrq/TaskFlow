@@ -32,4 +32,12 @@ public sealed class TaskTitleTests
         var title = TaskTitle.Create("  spaced  ");
         title.Value.Should().Be("spaced");
     }
+
+    [Fact]
+    public void Create_exactly_200_chars_succeeds()
+    {
+        var value = new string('a', 200);
+        var title = TaskTitle.Create(value);
+        title.Value.Should().Be(value);
+    }
 }

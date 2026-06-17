@@ -92,8 +92,8 @@ export class TaskFormDialogComponent {
   );
 
   readonly form = this.fb.group({
-    title: this.fb.nonNullable.control('', [Validators.required, Validators.maxLength(500)]),
-    description: this.fb.nonNullable.control(''),
+    title: this.fb.nonNullable.control('', [Validators.required, Validators.maxLength(200)]),
+    description: this.fb.nonNullable.control('', [Validators.maxLength(2000)]),
     dueDate: this.fb.control<Date | null>(null),
   });
 

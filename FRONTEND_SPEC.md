@@ -84,7 +84,7 @@ The web client is a single-page application that lets users register, sign in, a
 - **Edit:** Loads full task via `GET` by id before open (ensures description and timestamps are current), then patches the form. Uses the same submit path conceptually as create with PUT for updates.
 - **Due date encoding:** The date input is converted to an ISO string using a fixed midday local time anchor before send, so the calendar day selected is stable when serialized.
 - **Optional due date:** An empty or cleared due date should result in omitting `dueDate` or sending `null` on create/update; the server then performs **no** “past date” validation for that field (validation applies only when a non-null due date is sent).
-- **Client validation:** Title required; title max length in the form is **500** characters (wider than the server’s **200**-character domain limit—users may hit a **400/422** response if they exceed server rules).
+- **Client validation:** Title required, **max 200** characters; description optional, **max 2000** characters—aligned with [`BACKEND_SPEC.md`](./BACKEND_SPEC.md) and domain value objects.
 - Success closes the dialog and shows a short success snackbar; failures rely on the global error interceptor (snackbar with problem detail when available).
 
 ### 3.6 Delete flow

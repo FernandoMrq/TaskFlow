@@ -3,7 +3,7 @@
 -- ----------------------------------------------------------------------------
 -- Idempotent demo data (MERGE on fixed GUIDs) for local evaluation. Applied
 -- after application tables and Orleans scripts. Password for seeded users:
--- Demo#2026! (Argon2id encodings as stored below / .tasks/users.json).
+-- Demo#2026! (Argon2id encodings as stored in this script).
 --
 -- Anchor: non-NULL due_date values are after 2026-04-09 (seed contract).
 -- Status strings match domain TaskStatus (Todo, InProgress, Done).

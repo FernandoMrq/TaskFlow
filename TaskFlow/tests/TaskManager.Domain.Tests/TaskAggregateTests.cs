@@ -27,6 +27,22 @@ public sealed class TaskAggregateTests
     }
 
     [Fact]
+    public void Create_title_at_domain_max_length_succeeds()
+    {
+        var title = new string('x', 200);
+        var task = DomainTask.Create(Guid.NewGuid(), title, null, null);
+        task.Title.Value.Should().HaveLength(200);
+    }
+
+    [Fact]
+    public void Create_description_at_domain_max_length_succeeds()
+    {
+        var description = new string('d', 2000);
+        var task = DomainTask.Create(Guid.NewGuid(), "t", description, null);
+        task.Description.Value.Should().HaveLength(2000);
+    }
+
+    [Fact]
     public void Create_past_dueDate_throws()
     {
         var past = DateTime.UtcNow.Date.AddDays(-1);
@@ -54,6 +70,44 @@ public sealed class TaskAggregateTests
         var task = DomainTask.Create(Guid.NewGuid(), "t", null, null);
 
         var act = () => task.ChangeStatus(DomainTaskStatus.Done);
+
+        act.Should().Throw<InvalidStatusTransitionException>();
+    }
+
+    [Fact]
+    public void ChangeStatus_InProgress_to_Done_is_valid()
+    {
+        var task = DomainTask.Create(Guid.NewGuid(), "t", null, null);
+        task.ChangeStatus(DomainTaskStatus.InProgress);
+        task.ClearDomainEvents();
+
+        task.ChangeStatus(DomainTaskStatus.Done);
+
+        task.Status.Should().Be(DomainTaskStatus.Done);
+        task.DomainEvents.Should().ContainSingle().Which.Should().BeOfType<TaskStatusChangedEvent>()
+            .Which.NewStatus.Should().Be(nameof(DomainTaskStatus.Done));
+    }
+
+    [Fact]
+    public void ChangeStatus_InProgress_to_Todo_reopen_is_valid()
+    {
+        var task = DomainTask.Create(Guid.NewGuid(), "t", null, null);
+        task.ChangeStatus(DomainTaskStatus.InProgress);
+        task.ClearDomainEvents();
+
+        task.ChangeStatus(DomainTaskStatus.Todo);
+
+        task.Status.Should().Be(DomainTaskStatus.Todo);
+    }
+
+    [Fact]
+    public void ChangeStatus_from_Done_throws_InvalidStatusTransitionException()
+    {
+        var task = DomainTask.Create(Guid.NewGuid(), "t", null, null);
+        task.ChangeStatus(DomainTaskStatus.InProgress);
+        task.ChangeStatus(DomainTaskStatus.Done);
+
+        var act = () => task.ChangeStatus(DomainTaskStatus.Todo);
 
         act.Should().Throw<InvalidStatusTransitionException>();
     }
